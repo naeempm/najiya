@@ -375,7 +375,7 @@ const HOME_PAGES = [
 
 // Display order: the footer shows FOOTER_AREA_IDS, then "View more" links to
 // /areas-we-serve, which lists every page grouped by AREA_REGIONS.
-const ORDER = ["kerala", "india", "uae", "uk", "us", "saudi-arabia", "qatar", "oman", "kuwait", "bahrain", "canada", "australia", "ireland"];
+const ORDER = ["kerala", "india", "uae", "dubai", "uk", "us", "saudi-arabia", "qatar", "oman", "kuwait", "bahrain", "canada", "australia", "ireland"];
 const ALL_PAGES = [...HOME_PAGES, ...ABROAD_PAGES];
 
 export const LANDING_PAGES = ORDER.map((id) => ALL_PAGES.find((page) => page.id === id));

@@ -10,7 +10,98 @@ const city = (name) => ({ "@type": "City", name });
 const REGISTRATION =
   "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India (CRR No: A84512) and the Department of Health (DOH), UAE. She works with every family directly, from the first consultation onwards.";
 
+// Well-known Dubai neighbourhoods, grouped by part of the city. They stay on
+// one Dubai page: a near-identical page per neighbourhood would count as
+// "doorway pages", which Google penalises.
+const DUBAI_AREAS = [
+  ["Old Dubai", ["Deira", "Bur Dubai", "Al Karama", "Oud Metha"]],
+  ["Towards Sharjah and the east", ["Al Nahda", "Al Qusais", "Mirdif", "International City", "Dubai Silicon Oasis"]],
+  ["Central Dubai", ["Downtown Dubai", "Business Bay", "Jumeirah", "Al Barsha", "Jumeirah Village Circle (JVC)"]],
+  ["New Dubai and the south-west", ["Dubai Marina", "Jumeirah Lake Towers (JLT)", "Discovery Gardens", "Al Furjan", "Dubai Sports City", "Arabian Ranches", "Dubai Investments Park"]],
+];
+const DUBAI_PLACES = DUBAI_AREAS.flatMap(([, places]) => places);
+
 export const ABROAD_PAGES = [
+  {
+    id: "dubai",
+    region: "Middle East",
+    path: "/online-speech-therapy-dubai",
+    navLabel: "Dubai",
+    seoTitle: "Online Speech Therapy in Dubai | Speech Connect",
+    seoDescription:
+      "Online speech therapy for families in Deira, Karama, Al Nahda, Jumeirah, Dubai Marina and across Dubai. Live sessions in multiple languages.",
+    eyebrow: "Dubai",
+    heading: ["Online speech therapy", "in Dubai"],
+    intro:
+      "Wherever you live in Dubai, from Deira and Al Karama to Dubai Marina and Arabian Ranches, your child or family member can have live, one-to-one speech therapy at home by video call.",
+    places: DUBAI_PLACES,
+    areaServed: [city("Dubai"), ...DUBAI_PLACES.map((name) => ({ "@type": "Place", name: `${name}, Dubai` }))],
+    sections: [
+      {
+        heading: "Areas of Dubai we serve",
+        paragraphs: [
+          "Speech Connect is online only, with no clinic to travel to, so the same therapy is available at any Dubai address. That includes these well-known neighbourhoods and the communities around them:",
+        ],
+        points: DUBAI_AREAS.map(([part, places]) => `${part}: ${places.join(", ")}`),
+      },
+      {
+        heading: "No crossing the city for a session",
+        paragraphs: [
+          "A short appointment on the other side of Dubai can take up a whole evening once you add traffic, parking and the trip home. A family living in Mirdif or Al Qusais may find that the available slot is across town, and a child who has sat in the car for an hour often arrives too tired to take part.",
+          "With online therapy, your child starts the session rested, in a familiar room. A parent can sit alongside, younger brothers and sisters can stay at home, and the activities can use the toys and books your child already knows.",
+        ],
+      },
+      {
+        heading: "Fitting around school and work in Dubai",
+        paragraphs: [
+          "Dubai is one and a half hours behind India. Sessions run Monday to Saturday with flexible timings, so an after-school slot in Dubai falls in the Indian late afternoon or evening. Saturday, part of the UAE weekend, suits parents who cannot manage a weekday.",
+          "If your routine changes during Ramadan, school holidays or a trip abroad, let us know and we will look for a new time. Sessions can continue from outside Dubai as long as you have a stable internet connection.",
+        ],
+      },
+      {
+        heading: "Homes with several languages",
+        paragraphs: [
+          "Many children in Dubai move between a home language, English at school and Arabic around them. Learning more than one language does not cause speech or language delay. A real difficulty usually shows in all of a child's languages, so it helps to tell the therapist what your child can say in each one.",
+          "Sessions are available in multiple languages. Tell us which languages your family speaks when you get in touch.",
+        ],
+      },
+      {
+        heading: "What we help with",
+        paragraphs: ["Families and adults in Dubai can ask for support with:"],
+        points: [
+          "Late talking and language delay in young children",
+          "Neurodiversity-affirming communication support for autistic children",
+          "Stuttering and stammering at any age",
+          "Unclear speech and speech sound difficulties",
+          "Aphasia and dysarthria after a stroke or brain injury",
+        ],
+      },
+      {
+        heading: "Your therapist",
+        paragraphs: [REGISTRATION],
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you have a speech therapy clinic in Dubai?",
+        a: "No. Speech Connect is an online speech therapy platform, so every session is a live video call. There is no clinic to visit in Dubai.",
+      },
+      {
+        q: "Which parts of Dubai can book?",
+        a: "All of them. Families in Deira, Bur Dubai, Al Nahda, Mirdif, Business Bay, Jumeirah, Dubai Marina, JLT, JVC and every other area can book, with a device that has a camera and a stable internet connection.",
+      },
+      {
+        q: "Are you licensed by the Dubai Health Authority (DHA)?",
+        a: "Najiya P M is registered with the Rehabilitation Council of India (RCI) and the Department of Health (DOH), UAE. The Dubai Health Authority is a separate regulator. If your school or insurer requires a DHA-licensed provider, please check with them before booking.",
+      },
+      {
+        q: "How do we book from Dubai?",
+        a: "Fill in the appointment form or message us on WhatsApp, and mention that you are in Dubai. We will arrange a first consultation at a time that works for you.",
+      },
+    ],
+    relatedPosts: ["malayalam-speech-therapy-uae-bilingual-children", "how-to-help-a-late-talker-at-home"],
+  },
+
   {
     id: "us",
     region: "North America",
