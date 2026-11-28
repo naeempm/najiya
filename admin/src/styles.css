@@ -2198,3 +2198,283 @@ button, input, textarea, select {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   PATIENTS & SESSIONS
+   ========================================================================== */
+
+.stats-kpi-grid.patients-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.schedule-form {
+  margin-bottom: 20px;
+  border-color: var(--border-medium);
+}
+
+.schedule-form .card-title {
+  margin-bottom: 16px;
+}
+
+.schedule-form .blog-admin-actions {
+  margin-top: 14px;
+}
+
+/* Native date, time and dropdown controls follow the dark theme */
+.schedule-form input,
+.schedule-form select {
+  color-scheme: dark;
+}
+
+.local-time-preview {
+  margin: -4px 0 14px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-blue-subtle);
+  color: var(--accent-blue);
+  font-size: 0.84rem;
+}
+
+.schedule-day {
+  margin-top: 20px;
+}
+
+.schedule-day > h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.session-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+
+.session-time {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-time strong {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.session-time span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.session-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.session-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.session-notes {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.session-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.session-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-blue-subtle);
+  color: var(--accent-blue);
+}
+
+.session-pill.completed,
+.session-pill.active {
+  background: var(--accent-primary-subtle);
+  color: var(--accent-primary);
+}
+
+.session-pill.missed,
+.session-pill.paused {
+  background: var(--accent-amber-subtle);
+  color: var(--accent-amber);
+}
+
+.session-pill.cancelled {
+  background: var(--accent-rose-subtle);
+  color: var(--accent-rose);
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.link-btn:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+.patient-table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.patient-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.patient-table th,
+.patient-table td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.patient-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.patient-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.patient-table td > span.field-hint {
+  display: block;
+}
+
+.patient-table td > .link-btn {
+  display: block;
+}
+
+.patient-table .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.patient-detail {
+  margin-top: 12px;
+}
+
+.patient-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.patient-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 10px 0 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.patient-counts strong {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+.patient-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.patient-long-text {
+  margin-top: 16px;
+}
+
+.patient-long-text .concerns-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .stats-kpi-grid.patients-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .session-row {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .session-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* On phones each patient row becomes a small card */
+@media (max-width: 640px) {
+  .patient-table thead {
+    display: none;
+  }
+
+  .patient-table,
+  .patient-table tbody,
+  .patient-table tr,
+  .patient-table td {
+    display: block;
+  }
+
+  .patient-table tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .patient-table td {
+    border: 0;
+    padding: 4px 14px;
+  }
+
+  .patient-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
