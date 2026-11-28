@@ -27,6 +27,20 @@ export default function AreasPage({ linkTo }) {
               <h2 className="section-title reveal" id={`region-${region}`}>
                 {region}
               </h2>
+              {pages
+                .filter((page) => page.places)
+                .map((page) => (
+                  <div className="areas-places reveal" key={`${page.id}-places`}>
+                    <p>
+                      Popular places in <a {...linkTo(page.path)}>{page.navLabel}</a> we serve online:
+                    </p>
+                    <ul>
+                      {page.places.map((place) => (
+                        <li key={place}>{place}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               <div className="blog-grid">
                 {pages.map((page) => (
                   <a key={page.id} className="blog-card reveal" {...linkTo(page.path)}>

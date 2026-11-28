@@ -4402,3 +4402,35 @@ html:has(.enquiry-dialog[open]) {
   gap: 6px;
   font-weight: 600;
 }
+
+/* Neighbourhood list on the Areas we serve page */
+.areas-places {
+  margin-bottom: 24px;
+}
+
+.areas-places p {
+  margin-bottom: 12px;
+  color: var(--color-text-secondary);
+}
+
+.areas-places a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.areas-places ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.areas-places li {
+  padding: 6px 14px;
+  border: 1px solid var(--border-accent-soft);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  font-size: var(--text-sm);
+}
