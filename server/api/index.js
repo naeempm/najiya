@@ -9,6 +9,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { sendAppointmentNotificationEmails } from './emailService.js';
 // Kept outside api/: Vercel turns every file in api/ into its own endpoint
 import { registerBlogRoutes } from '../lib/blog.js';
+import { registerPatientRoutes } from '../lib/patients.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -553,6 +554,7 @@ app.put('/api/content', authenticateToken, async (request, response, next) => {
 });
 
 registerBlogRoutes(app, authenticateToken);
+registerPatientRoutes(app, authenticateToken);
 
 app.get('/api/appointments', authenticateToken, async (_request, response, next) => {
   try {
