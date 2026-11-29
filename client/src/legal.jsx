@@ -28,7 +28,7 @@ function LegalShell({ eyebrow, title, intro, children }) {
 }
 
 export function PrivacyPolicy({ therapist }) {
-  const email = therapist.email || "speechconnect.in@gmail.com";
+  const email = therapist.email || "contact@speechconnect.in";
   return (
     <LegalShell
       eyebrow="Legal"
@@ -140,7 +140,7 @@ export function PrivacyPolicy({ therapist }) {
 }
 
 export function TermsAndConditions({ therapist }) {
-  const email = therapist.email || "speechconnect.in@gmail.com";
+  const email = therapist.email || "contact@speechconnect.in";
   return (
     <LegalShell
       eyebrow="Legal"

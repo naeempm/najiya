@@ -11,7 +11,7 @@ const CLINIC_LOGO_URL = 'https://res.cloudinary.com/c4qcrdad/image/upload/v17936
 function getResendConfig() {
   const apiKey = process.env.RESEND_API_KEY?.replace(/^["']|["']$/g, '').trim();
   const fromEmail = process.env.RESEND_FROM_EMAIL?.replace(/^["']|["']$/g, '').trim() || 'Speech Connect <onboarding@resend.dev>';
-  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.replace(/^["']|["']$/g, '').trim() || 'speechconnect.in@gmail.com';
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.replace(/^["']|["']$/g, '').trim() || 'contact@speechconnect.in';
   const fallbackAdminEmail = process.env.FALLBACK_ADMIN_EMAIL?.replace(/^["']|["']$/g, '').trim() || 'pmnaeemnoob@gmail.com';
 
   return { apiKey, fromEmail, adminEmail, fallbackAdminEmail };
