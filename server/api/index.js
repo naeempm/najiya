@@ -157,7 +157,7 @@ const DEFAULT_CONTENT = {
     council: 'Rehabilitation Council of India (RCI)',
     photo: 'https://res.cloudinary.com/c4qcrdad/image/upload/v1791043691/speech_connect/najiya-pm.jpg',
     aboutPhoto: 'https://res.cloudinary.com/c4qcrdad/image/upload/v1791043695/speech_connect/najiya-pm-about.jpg',
-    email: 'speechconnect.in@gmail.com',
+    email: 'contact@speechconnect.in',
     call: '+91 8281753253',
     whatsapp: '+91 9349412153',
     linkedIn: 'https://www.linkedin.com/in/najiya-p-m-69b349322',

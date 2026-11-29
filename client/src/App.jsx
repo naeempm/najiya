@@ -38,7 +38,7 @@ export const DEFAULT_CONTENT = {
     council: "Rehabilitation Council of India (RCI)",
     photo: "https://res.cloudinary.com/c4qcrdad/image/upload/v1791043691/speech_connect/najiya-pm.jpg",
     aboutPhoto: "https://res.cloudinary.com/c4qcrdad/image/upload/v1791043695/speech_connect/najiya-pm-about.jpg",
-    email: "speechconnect.in@gmail.com",
+    email: "contact@speechconnect.in",
     call: "+91 8281753253",
     whatsapp: "+91 9349412153",
     linkedIn: "https://www.linkedin.com/in/najiya-p-m-69b349322",
@@ -281,6 +281,9 @@ export function mergeContent(prev, liveData) {
     therapist: {
       ...DEFAULT_CONTENT.therapist,
       ...(liveData.therapist || {}),
+      ...(liveData.therapist?.email?.trim().toLowerCase() === PREVIOUS_EMAIL && {
+        email: DEFAULT_CONTENT.therapist.email,
+      }),
       bioParagraphs:
         Array.isArray(liveData.therapist?.bioParagraphs) && liveData.therapist.bioParagraphs.length
           ? liveData.therapist.bioParagraphs
@@ -336,6 +339,10 @@ function emailLinkProps(email) {
     },
   };
 }
+
+// Content saved in the admin panel can still hold the practice's previous
+// address, which would override the new one in the defaults
+const PREVIOUS_EMAIL = "speechconnect.in@gmail.com";
 
 function currentPath() {
   return typeof window === "undefined" ? "/" : window.location.pathname;
