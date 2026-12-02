@@ -2478,3 +2478,63 @@ button, input, textarea, select {
     color: var(--text-muted);
   }
 }
+
+/* ==========================================================================
+   ENQUIRY FORM BUILDER
+   ========================================================================== */
+
+.enquiry-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.enquiry-field-card.is-disabled {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.enquiry-field-status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--text-secondary, #475569);
+  margin-right: auto;
+}
+
+.enquiry-field-order-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.enquiry-field-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+}
+
+.enquiry-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.enquiry-toggle-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-primary, #173b34);
+  cursor: pointer;
+}

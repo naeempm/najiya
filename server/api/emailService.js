@@ -8,6 +8,15 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const CLINIC_LOGO_URL = 'https://res.cloudinary.com/c4qcrdad/image/upload/v1793698975/speech_connect/logo.jpg';
 
+function escapeHtml(text = '') {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function getResendConfig() {
   const apiKey = process.env.RESEND_API_KEY?.replace(/^["']|["']$/g, '').trim();
   const fromEmail = process.env.RESEND_FROM_EMAIL?.replace(/^["']|["']$/g, '').trim() || 'Speech Connect <onboarding@resend.dev>';
@@ -143,20 +152,32 @@ function buildClientEmailHtml(appointment) {
             <td style="color: #6b7280; font-weight: 500; padding: 4px 0;">Contact Phone:</td>
             <td style="color: #111827; font-weight: 600; text-align: right; padding: 4px 0;">${appointment.phone}</td>
           </tr>
-          ${appointment.country ? `
+          ${appointment.country && !(Array.isArray(appointment.customFields) && appointment.customFields.some((cf) => cf && cf.id === 'country_place' && String(cf.value || '').trim())) ? `
           <tr>
-            <td style="color: #6b7280; font-weight: 500; padding: 4px 0;">Country:</td>
-            <td style="color: #111827; font-weight: 600; text-align: right; padding: 4px 0;">${appointment.country}</td>
+            <td style="color: #6b7280; font-weight: 500; padding: 4px 0;">Country / Place:</td>
+            <td style="color: #111827; font-weight: 600; text-align: right; padding: 4px 0;">${escapeHtml(appointment.country)}</td>
           </tr>` : ''}
           <tr>
             <td style="color: #6b7280; font-weight: 500; padding: 4px 0;">Requested Service:</td>
             <td style="color: #235e52; font-weight: 700; text-align: right; padding: 4px 0;">${appointment.service || 'Speech Therapy'}</td>
           </tr>
+          ${Array.isArray(appointment.customFields)
+            ? appointment.customFields
+                .filter((cf) => cf && cf.value && String(cf.value).trim())
+                .map(
+                  (cf) => `
+          <tr>
+            <td style="color: #6b7280; font-weight: 500; padding: 4px 0;">${escapeHtml(cf.label || 'Additional Info')}:</td>
+            <td style="color: #111827; font-weight: 600; text-align: right; padding: 4px 0;">${escapeHtml(cf.value)}</td>
+          </tr>`
+                )
+                .join('')
+            : ''}
         </table>
 
         ${appointment.concerns ? `
         <div class="concerns-box">
-          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6b7280;">Primary Concern / Message:</div>
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6b7280;">Primary Concerns or Goals:</div>
           <div class="concerns-text">${appointment.concerns}</div>
         </div>` : ''}
       </div>
@@ -281,10 +302,11 @@ function buildAdminAlertEmailHtml(appointment) {
           <td class="lbl">Phone / Mobile</td>
           <td class="val"><a href="${callUrl}" style="color: #0f172a; text-decoration: none;">${appointment.phone}</a></td>
         </tr>
+        ${!(Array.isArray(appointment.customFields) && appointment.customFields.some((cf) => cf && cf.id === 'country_place' && String(cf.value || '').trim())) ? `
         <tr>
-          <td class="lbl">Country</td>
-          <td class="val">${appointment.country || 'Not specified'}</td>
-        </tr>
+          <td class="lbl">Country / Place</td>
+          <td class="val">${escapeHtml(appointment.country || 'Not specified')}</td>
+        </tr>` : ''}
         ${appointment.email ? `
         <tr style="background-color: #f8fafc;">
           <td class="lbl">Email Address</td>
@@ -298,11 +320,23 @@ function buildAdminAlertEmailHtml(appointment) {
           <td class="lbl">Service</td>
           <td class="val" style="color: #047857;">${appointment.service || 'Consultation Request'}</td>
         </tr>
+        ${Array.isArray(appointment.customFields)
+          ? appointment.customFields
+              .filter((cf) => cf && cf.value && String(cf.value).trim())
+              .map(
+                (cf, idx) => `
+        <tr${idx % 2 === 1 ? ' style="background-color: #f8fafc;"' : ''}>
+          <td class="lbl">${escapeHtml(cf.label || 'Additional Info')}</td>
+          <td class="val">${escapeHtml(cf.value)}</td>
+        </tr>`
+              )
+              .join('')
+          : ''}
       </table>
 
       <!-- Reported Concerns -->
       <div class="concerns-card">
-        <div class="concerns-heading">Reported Clinical Concerns / Message:</div>
+        <div class="concerns-heading">Primary Concerns or Goals:</div>
         <p class="concerns-body">${appointment.concerns || appointment.message || 'No additional concerns entered by patient.'}</p>
       </div>
 

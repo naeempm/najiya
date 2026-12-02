@@ -161,6 +161,40 @@ const DEFAULT_CONTENT = {
     'Early Intervention (1-5 yrs)',
   ],
   availabilityText: 'Monday – Saturday • Flexible Timings',
+  enquiryForm: {
+    concernLabel: 'Primary concerns or goals',
+    concernHint: 'Tap the topics that apply, or describe in your own words',
+    concernPlaceholder: 'Describe the main communication concerns, difficulties or goals...',
+    customFields: [
+      {
+        id: 'country_place',
+        label: 'Country / Place',
+        type: 'text',
+        placeholder: 'e.g. Kerala, India / Dubai, UAE / London, UK / New York, US',
+        options: [],
+        required: true,
+        enabled: true,
+      },
+      {
+        id: 'preferred_timings_ist',
+        label: 'Preferred timings for appointment in IST',
+        type: 'text',
+        placeholder: 'e.g. Weekdays 5:00 PM – 7:00 PM IST',
+        options: [],
+        required: false,
+        enabled: true,
+      },
+      {
+        id: 'language',
+        label: 'Language',
+        type: 'text',
+        placeholder: 'e.g. English, Malayalam, Hindi',
+        options: [],
+        required: false,
+        enabled: true,
+      },
+    ],
+  },
 };
 
 const getApiUrl = () => {
@@ -324,6 +358,13 @@ function AdminApp() {
           specializations: Array.isArray(data.specializations) && data.specializations.length ? data.specializations : DEFAULT_CONTENT.specializations,
           concernSuggestions: Array.isArray(data.concernSuggestions) && data.concernSuggestions.length ? data.concernSuggestions : DEFAULT_CONTENT.concernSuggestions,
           availabilityText: data.availabilityText || DEFAULT_CONTENT.availabilityText,
+          enquiryForm: {
+            ...DEFAULT_CONTENT.enquiryForm,
+            ...(data.enquiryForm || {}),
+            customFields: Array.isArray(data.enquiryForm?.customFields)
+              ? data.enquiryForm.customFields
+              : DEFAULT_CONTENT.enquiryForm.customFields,
+          },
         };
         setSavedContent(merged);
         setDraftContent(merged);
@@ -790,6 +831,78 @@ function AdminApp() {
     }));
   }
 
+  // Enquiry Form helpers
+  function updateEnquiryFormField(field, value) {
+    setDraftContent((prev) => ({
+      ...prev,
+      enquiryForm: {
+        ...DEFAULT_CONTENT.enquiryForm,
+        ...(prev.enquiryForm || {}),
+        [field]: value,
+      },
+    }));
+  }
+
+  function updateCustomEnquiryField(index, field, value) {
+    setDraftContent((prev) => {
+      const currentForm = prev.enquiryForm || DEFAULT_CONTENT.enquiryForm;
+      const customFields = [...(currentForm.customFields || [])];
+      customFields[index] = { ...customFields[index], [field]: value };
+      return {
+        ...prev,
+        enquiryForm: { ...currentForm, customFields },
+      };
+    });
+  }
+
+  function addCustomEnquiryField() {
+    setDraftContent((prev) => {
+      const currentForm = prev.enquiryForm || DEFAULT_CONTENT.enquiryForm;
+      const customFields = [...(currentForm.customFields || [])];
+      customFields.push({
+        id: `custom_field_${Date.now()}`,
+        label: 'New Custom Section',
+        type: 'text',
+        placeholder: 'Enter details...',
+        options: [],
+        required: false,
+        enabled: true,
+      });
+      return {
+        ...prev,
+        enquiryForm: { ...currentForm, customFields },
+      };
+    });
+  }
+
+  function removeCustomEnquiryField(index) {
+    if (!window.confirm('Remove this custom section from the enquiry form?')) return;
+    setDraftContent((prev) => {
+      const currentForm = prev.enquiryForm || DEFAULT_CONTENT.enquiryForm;
+      const customFields = [...(currentForm.customFields || [])];
+      customFields.splice(index, 1);
+      return {
+        ...prev,
+        enquiryForm: { ...currentForm, customFields },
+      };
+    });
+  }
+
+  function moveCustomEnquiryField(index, direction) {
+    setDraftContent((prev) => {
+      const currentForm = prev.enquiryForm || DEFAULT_CONTENT.enquiryForm;
+      const customFields = [...(currentForm.customFields || [])];
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= customFields.length) return prev;
+      const [moved] = customFields.splice(index, 1);
+      customFields.splice(targetIndex, 0, moved);
+      return {
+        ...prev,
+        enquiryForm: { ...currentForm, customFields },
+      };
+    });
+  }
+
   // Stats calculation
   const totalCount = appointments.length;
   const newCount = appointments.filter((app) => (app.status || 'new') === 'new').length;
@@ -807,7 +920,13 @@ function AdminApp() {
         (app.phone && app.phone.toLowerCase().includes(q)) ||
         (app.country && app.country.toLowerCase().includes(q)) ||
         (app.concerns && app.concerns.toLowerCase().includes(q)) ||
-        (app.service && app.service.toLowerCase().includes(q));
+        (app.service && app.service.toLowerCase().includes(q)) ||
+        (Array.isArray(app.customFields) &&
+          app.customFields.some(
+            (cf) =>
+              (cf.label && cf.label.toLowerCase().includes(q)) ||
+              (cf.value && String(cf.value).toLowerCase().includes(q))
+          ));
       return matchesStatus && matchesSearch;
     });
   }, [appointments, statusFilter, searchQuery]);
@@ -1209,6 +1328,7 @@ function AdminApp() {
                 <option value="services">🩺 Services ({draftContent.services?.length || 0})</option>
                 <option value="highlights">✨ Highlights ({draftContent.highlights?.length || 0})</option>
                 <option value="tags">🏷️ Clinical Tags</option>
+                <option value="enquiryForm">📋 Enquiry Form ({draftContent.enquiryForm?.customFields?.length || 0})</option>
                 <option value="availability">🕒 Availability</option>
               </select>
             </div>
@@ -1249,6 +1369,13 @@ function AdminApp() {
                 onClick={() => setContentSection('tags')}
               >
                 Clinical Tags & Concerns
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${contentSection === 'enquiryForm' ? 'active' : ''}`}
+                onClick={() => setContentSection('enquiryForm')}
+              >
+                Enquiry Form ({draftContent.enquiryForm?.customFields?.length || 0})
               </button>
               <button
                 type="button"
@@ -1853,6 +1980,196 @@ function AdminApp() {
               </div>
             )}
 
+            {/* TAB: ENQUIRY FORM */}
+            {contentSection === 'enquiryForm' && (
+              <div className="tab-pane">
+                <div className="pane-header">
+                  <div>
+                    <h2>Enquiry Form Builder</h2>
+                    <p>Customize the custom sections and concern prompt shown on the website appointment enquiry form.</p>
+                  </div>
+                  <button type="button" className="min-btn primary sm" onClick={addCustomEnquiryField}>
+                    + Add Custom Section
+                  </button>
+                </div>
+
+                {/* Custom Sections List */}
+                <div className="min-card">
+                  <div className="card-head-row">
+                    <div>
+                      <div className="card-title">Custom Enquiry Sections ({draftContent.enquiryForm?.customFields?.length || 0})</div>
+                      <p className="card-desc">
+                        These fields appear on the live booking form (e.g. Country / Place, Preferred timings in IST, Language). Submitted answers show up in Inquiries, emails, and WhatsApp messages.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="enquiry-fields-grid">
+                    {(draftContent.enquiryForm?.customFields || []).map((field, idx, arr) => (
+                      <div
+                        className={`service-admin-card enquiry-field-card ${field.enabled === false ? 'is-disabled' : ''}`}
+                        key={field.id || idx}
+                      >
+                        <div className="service-card-header">
+                          <div className="service-index-badge">{String(idx + 1).padStart(2, '0')}</div>
+                          <span className="enquiry-field-status-pill">
+                            {field.enabled === false ? 'Hidden' : field.required ? 'Required' : 'Optional'}
+                          </span>
+                          <div className="enquiry-field-order-btns">
+                            <button
+                              type="button"
+                              className="icon-btn-subtle"
+                              onClick={() => moveCustomEnquiryField(idx, -1)}
+                              disabled={idx === 0}
+                              title="Move up"
+                              aria-label="Move section up"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-btn-subtle"
+                              onClick={() => moveCustomEnquiryField(idx, 1)}
+                              disabled={idx === arr.length - 1}
+                              title="Move down"
+                              aria-label="Move section down"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-btn-danger sm"
+                              onClick={() => removeCustomEnquiryField(idx)}
+                              title="Delete custom section"
+                            >
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid-row-two">
+                          <div className="input-group">
+                            <label>Section / Field Label</label>
+                            <input
+                              type="text"
+                              value={field.label || ''}
+                              onChange={(e) => updateCustomEnquiryField(idx, 'label', e.target.value)}
+                              placeholder="e.g. Country / Place"
+                            />
+                          </div>
+
+                          <div className="input-group">
+                            <label>Input Type</label>
+                            <select
+                              value={field.type || 'text'}
+                              onChange={(e) => updateCustomEnquiryField(idx, 'type', e.target.value)}
+                            >
+                              <option value="text">Short Text</option>
+                              <option value="textarea">Long Text (Paragraph)</option>
+                              <option value="select">Dropdown (Select)</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="input-group">
+                          <label>Placeholder Text</label>
+                          <input
+                            type="text"
+                            value={field.placeholder || ''}
+                            onChange={(e) => updateCustomEnquiryField(idx, 'placeholder', e.target.value)}
+                            placeholder="e.g. Kerala, India / Dubai, UAE / London, UK / New York, US"
+                          />
+                        </div>
+
+                        {field.type === 'select' && (
+                          <div className="input-group">
+                            <label>Dropdown Options (comma-separated)</label>
+                            <input
+                              type="text"
+                              value={Array.isArray(field.options) ? field.options.join(', ') : (field.options || '')}
+                              onChange={(e) =>
+                                updateCustomEnquiryField(
+                                  idx,
+                                  'options',
+                                  e.target.value
+                                    .split(',')
+                                    .map((opt) => opt.trim())
+                                    .filter(Boolean)
+                                )
+                              }
+                              placeholder="e.g. Morning (9 AM - 12 PM), Afternoon (12 PM - 5 PM), Evening (5 PM - 9 PM)"
+                            />
+                          </div>
+                        )}
+
+                        <div className="enquiry-field-toggles">
+                          <label className="enquiry-toggle-label">
+                            <input
+                              type="checkbox"
+                              checked={field.enabled !== false}
+                              onChange={(e) => updateCustomEnquiryField(idx, 'enabled', e.target.checked)}
+                            />
+                            <span>Show on Enquiry Form</span>
+                          </label>
+
+                          <label className="enquiry-toggle-label">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(field.required)}
+                              onChange={(e) => updateCustomEnquiryField(idx, 'required', e.target.checked)}
+                            />
+                            <span>Required field</span>
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Primary Concerns Section Settings */}
+                <div className="min-card mt-lg">
+                  <div className="card-title">Primary Concerns or Goals Section</div>
+                  <p className="card-desc">
+                    Customize the main concern field heading, helper text, and placeholder shown below your custom sections.
+                  </p>
+
+                  <div className="grid-row-two">
+                    <div className="input-group">
+                      <label>Concern Field Label</label>
+                      <input
+                        type="text"
+                        value={draftContent.enquiryForm?.concernLabel || ''}
+                        onChange={(e) => updateEnquiryFormField('concernLabel', e.target.value)}
+                        placeholder="Primary concerns or goals"
+                      />
+                    </div>
+                    <div className="input-group">
+                      <label>Helper Hint</label>
+                      <input
+                        type="text"
+                        value={draftContent.enquiryForm?.concernHint || ''}
+                        onChange={(e) => updateEnquiryFormField('concernHint', e.target.value)}
+                        placeholder="Tap the topics that apply, or describe in your own words"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="input-group">
+                    <label>Concern Textarea Placeholder</label>
+                    <input
+                      type="text"
+                      value={draftContent.enquiryForm?.concernPlaceholder || ''}
+                      onChange={(e) => updateEnquiryFormField('concernPlaceholder', e.target.value)}
+                      placeholder="Describe the main speech or language concerns, difficulties or goals..."
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* TAB: AVAILABILITY & HOURS */}
             {contentSection === 'availability' && (
               <div className="tab-pane">
@@ -2023,10 +2340,13 @@ function AdminApp() {
                           <span className="field-lbl">Email</span>
                           <span className="field-val">{app.email || '—'}</span>
                         </div>
-                        <div className="meta-col">
-                          <span className="field-lbl">Country</span>
-                          <span className="field-val">{app.country || '—'}</span>
-                        </div>
+                        {(!Array.isArray(app.customFields) ||
+                          !app.customFields.some((cf) => cf && cf.id === 'country_place' && String(cf.value || '').trim())) && (
+                          <div className="meta-col">
+                            <span className="field-lbl">Country / Place</span>
+                            <span className="field-val">{app.country || '—'}</span>
+                          </div>
+                        )}
                         <div className="meta-col">
                           <span className="field-lbl">Age / Gender</span>
                           <span className="field-val">
@@ -2037,8 +2357,17 @@ function AdminApp() {
                           <span className="field-lbl">Service</span>
                           <span className="field-val">{app.service || 'Consultation'}</span>
                         </div>
+                        {Array.isArray(app.customFields) &&
+                          app.customFields
+                            .filter((cf) => cf && cf.value && String(cf.value).trim())
+                            .map((cf, cfIdx) => (
+                              <div className="meta-col" key={cf.id || cfIdx}>
+                                <span className="field-lbl">{cf.label || 'Additional Info'}</span>
+                                <span className="field-val">{cf.value}</span>
+                              </div>
+                            ))}
                         <div className="meta-col full-width">
-                          <span className="field-lbl">Reported Concerns / Notes</span>
+                          <span className="field-lbl">Primary Concerns / Goals</span>
                           <p className="concerns-text">{app.concerns || app.message || 'No details provided.'}</p>
                         </div>
                       </div>

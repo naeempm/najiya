@@ -178,6 +178,40 @@ export const DEFAULT_CONTENT = {
     "Early Intervention (1-5 yrs)",
   ],
   availabilityText: "Monday – Saturday • Flexible Timings",
+  enquiryForm: {
+    concernLabel: "Primary concerns or goals",
+    concernHint: "Tap the topics that apply, or describe in your own words",
+    concernPlaceholder: "Describe the main communication concerns, difficulties or goals...",
+    customFields: [
+      {
+        id: "country_place",
+        label: "Country / Place",
+        type: "text",
+        placeholder: "e.g. Kerala, India / Dubai, UAE / London, UK / New York, US",
+        options: [],
+        required: true,
+        enabled: true,
+      },
+      {
+        id: "preferred_timings_ist",
+        label: "Preferred timings for appointment in IST",
+        type: "text",
+        placeholder: "e.g. Weekdays 5:00 PM – 7:00 PM IST",
+        options: [],
+        required: false,
+        enabled: true,
+      },
+      {
+        id: "language",
+        label: "Language",
+        type: "text",
+        placeholder: "e.g. English, Malayalam, Hindi",
+        options: [],
+        required: false,
+        enabled: true,
+      },
+    ],
+  },
 };
 
 const HOW_IT_WORKS = [
@@ -242,6 +276,7 @@ const EMPTY_FORM = {
   phone: "",
   country: "",
   concerns: "",
+  customValues: {},
 };
 
 // Sets "&" in the display italic; works on admin-edited titles too
@@ -315,6 +350,14 @@ export function mergeContent(prev, liveData) {
         : (prev.concernSuggestions || DEFAULT_CONTENT.concernSuggestions),
     availabilityText:
       liveData.availabilityText || prev.availabilityText || DEFAULT_CONTENT.availabilityText,
+    enquiryForm: {
+      ...DEFAULT_CONTENT.enquiryForm,
+      ...(prev.enquiryForm || {}),
+      ...(liveData.enquiryForm || {}),
+      customFields: Array.isArray(liveData.enquiryForm?.customFields)
+        ? liveData.enquiryForm.customFields
+        : (prev.enquiryForm?.customFields || DEFAULT_CONTENT.enquiryForm.customFields),
+    },
   };
 }
 
@@ -592,6 +635,15 @@ function App({ initialPath, initialData = {} }) {
       : DEFAULT_CONTENT.concernSuggestions;
   const availabilityText =
     content.availabilityText || DEFAULT_CONTENT.availabilityText;
+  const enquiryForm = {
+    ...DEFAULT_CONTENT.enquiryForm,
+    ...(content.enquiryForm || {}),
+  };
+  const activeCustomFields = (
+    Array.isArray(enquiryForm.customFields)
+      ? enquiryForm.customFields
+      : DEFAULT_CONTENT.enquiryForm.customFields
+  ).filter((field) => field && field.enabled !== false && field.label && field.label.trim());
 
   // Blog posts: the list feeds /blog plus "related reading" on landing and
   // post pages. A post cached as null was not found.
@@ -680,6 +732,13 @@ function App({ initialPath, initialData = {} }) {
   }
 
   const whatsappLink = useMemo(() => {
+    const customLines = activeCustomFields
+      .map((field) => {
+        const val = (form.customValues?.[field.id] || "").trim();
+        return val ? `${field.label}: ${val}` : "";
+      })
+      .filter(Boolean);
+
     const textParts = [
       WHATSAPP_GREETING,
       form.name ? `Name: ${form.name}` : "",
@@ -687,17 +746,27 @@ function App({ initialPath, initialData = {} }) {
       form.age ? `Age: ${form.age}` : "",
       form.gender ? `Gender: ${form.gender}` : "",
       form.phone ? `Mobile: ${form.phone}` : "",
-      form.country ? `Country: ${form.country}` : "",
-      form.concerns ? `Concern: ${form.concerns}` : "",
+      ...customLines,
+      form.concerns ? `${enquiryForm.concernLabel || "Primary concerns or goals"}: ${form.concerns}` : "",
     ].filter(Boolean);
 
     const message = encodeURIComponent(textParts.join("\n"));
     return `https://wa.me/${(therapist.whatsapp || "919349412153").replace(/\D/g, "")}?text=${message}`;
-  }, [form, therapist.whatsapp]);
+  }, [form, therapist.whatsapp, therapist.name, activeCustomFields, enquiryForm.concernLabel]);
 
   function updateField(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function updateCustomField(fieldId, value) {
+    setForm((current) => ({
+      ...current,
+      customValues: {
+        ...(current.customValues || {}),
+        [fieldId]: value,
+      },
+    }));
   }
 
   const selectedConcerns = splitConcerns(form.concerns);
@@ -764,10 +833,27 @@ function App({ initialPath, initialData = {} }) {
     setStatus("Submitting your appointment request...");
 
     try {
+      const customFieldsPayload = activeCustomFields
+        .map((field) => ({
+          id: field.id,
+          label: field.label,
+          value: String(form.customValues?.[field.id] || "").trim(),
+        }))
+        .filter((item) => item.value);
+
       const response = await fetch(`${API_URL}/appointments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          age: form.age,
+          gender: form.gender,
+          phone: form.phone,
+          country: String(form.customValues?.country_place || form.country || "").trim(),
+          concerns: form.concerns,
+          customFields: customFieldsPayload,
+        }),
       });
 
       if (!response.ok) {
@@ -1695,36 +1781,68 @@ function App({ initialPath, initialData = {} }) {
                         </div>
                       </div>
 
-                      <div className="form-field">
-                        <label className="form-label" htmlFor="form-country">
-                          Country <span className="req" aria-hidden="true">*</span>
-                        </label>
-                        <input
-                          id="form-country"
-                          name="country"
-                          type="text"
-                          list="country-options"
-                          autoComplete="country-name"
-                          className="form-input"
-                          placeholder="e.g. India, United Arab Emirates"
-                          value={form.country}
-                          onChange={updateField}
-                          required
-                        />
-                        <datalist id="country-options">
-                          {COUNTRY_OPTIONS.map((name) => (
-                            <option key={name} value={name} />
-                          ))}
-                        </datalist>
-                      </div>
+                      {activeCustomFields.length > 0 &&
+                        activeCustomFields.map((field) => {
+                          const fieldId = `form-custom-${field.id}`;
+                          const fieldVal = form.customValues?.[field.id] || "";
+                          return (
+                            <div className="form-field" key={field.id}>
+                              <label className="form-label" htmlFor={fieldId}>
+                                {field.label}{" "}
+                                {field.required && (
+                                  <span className="req" aria-hidden="true">*</span>
+                                )}
+                              </label>
+                              {field.type === "select" ? (
+                                <select
+                                  id={fieldId}
+                                  className="form-input form-select"
+                                  value={fieldVal}
+                                  onChange={(e) => updateCustomField(field.id, e.target.value)}
+                                  required={Boolean(field.required)}
+                                >
+                                  <option value="">
+                                    {field.placeholder || "Select"}
+                                  </option>
+                                  {(Array.isArray(field.options) ? field.options : []).map((opt) => (
+                                    <option key={opt} value={opt}>
+                                      {opt}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : field.type === "textarea" ? (
+                                <textarea
+                                  id={fieldId}
+                                  className="form-input form-textarea"
+                                  rows="3"
+                                  placeholder={field.placeholder || ""}
+                                  value={fieldVal}
+                                  onChange={(e) => updateCustomField(field.id, e.target.value)}
+                                  required={Boolean(field.required)}
+                                />
+                              ) : (
+                                <input
+                                  id={fieldId}
+                                  type="text"
+                                  className="form-input"
+                                  placeholder={field.placeholder || ""}
+                                  value={fieldVal}
+                                  onChange={(e) => updateCustomField(field.id, e.target.value)}
+                                  required={Boolean(field.required)}
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
 
                       <div className="form-field">
                         <div className="label-with-hint">
                           <label className="form-label" htmlFor="form-concerns">
-                            Primary concerns or goals <span className="req" aria-hidden="true">*</span>
+                            {enquiryForm.concernLabel || "Primary concerns or goals"}{" "}
+                            <span className="req" aria-hidden="true">*</span>
                           </label>
                           <span className="field-hint" id="concern-hint">
-                            Tap the topics that apply, or describe in your own words
+                            {enquiryForm.concernHint || "Tap the topics that apply, or describe in your own words"}
                           </span>
                         </div>
 
@@ -1752,7 +1870,10 @@ function App({ initialPath, initialData = {} }) {
                           className="form-input form-textarea"
                           value={form.concerns}
                           onChange={updateField}
-                          placeholder="Describe the main communication concerns, difficulties or goals..."
+                          placeholder={
+                            enquiryForm.concernPlaceholder ||
+                            "Describe the main speech or language concerns, difficulties or goals..."
+                          }
                           rows="4"
                           required
                         />

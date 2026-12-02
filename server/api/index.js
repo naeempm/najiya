@@ -127,6 +127,16 @@ const appointmentSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    customFields: {
+      type: [
+        {
+          id: { type: String, trim: true, default: '' },
+          label: { type: String, trim: true, default: '' },
+          value: { type: String, trim: true, default: '' },
+        },
+      ],
+      default: [],
+    },
     status: {
       type: String,
       enum: ['new', 'contacted', 'completed'],
@@ -296,6 +306,40 @@ const DEFAULT_CONTENT = {
     'Early Intervention (1-5 yrs)',
   ],
   availabilityText: 'Monday – Saturday • Flexible Timings',
+  enquiryForm: {
+    concernLabel: 'Primary concerns or goals',
+    concernHint: 'Tap the topics that apply, or describe in your own words',
+    concernPlaceholder: 'Describe the main communication concerns, difficulties or goals...',
+    customFields: [
+      {
+        id: 'country_place',
+        label: 'Country / Place',
+        type: 'text',
+        placeholder: 'e.g. Kerala, India / Dubai, UAE / London, UK / New York, US',
+        options: [],
+        required: true,
+        enabled: true,
+      },
+      {
+        id: 'preferred_timings_ist',
+        label: 'Preferred timings for appointment in IST',
+        type: 'text',
+        placeholder: 'e.g. Weekdays 5:00 PM – 7:00 PM IST',
+        options: [],
+        required: false,
+        enabled: true,
+      },
+      {
+        id: 'language',
+        label: 'Language',
+        type: 'text',
+        placeholder: 'e.g. English, Malayalam, Hindi',
+        options: [],
+        required: false,
+        enabled: true,
+      },
+    ],
+  },
 };
 
 const siteContentSchema = new mongoose.Schema(
@@ -566,11 +610,21 @@ app.get('/api/appointments', authenticateToken, async (_request, response, next)
 });
 
 app.post('/api/appointments', async (request, response, next) => {
-  const { name, email, age, gender, phone, country, service, message, concerns } = request.body;
+  const { name, email, age, gender, phone, country, service, message, concerns, customFields } = request.body;
 
   if (!name || !phone || !concerns) {
     return response.status(400).json({ error: 'Name, mobile, and concerns are required.' });
   }
+
+  const sanitizedCustomFields = Array.isArray(customFields)
+    ? customFields
+        .filter((item) => item && typeof item === 'object' && String(item.value || '').trim())
+        .map((item) => ({
+          id: String(item.id || '').trim(),
+          label: String(item.label || 'Additional Info').trim(),
+          value: String(item.value || '').trim(),
+        }))
+    : [];
 
   try {
     const appointment = await Appointment.create({
@@ -583,6 +637,7 @@ app.post('/api/appointments', async (request, response, next) => {
       service: service || 'Appointment request',
       message: message || '',
       concerns: concerns || '',
+      customFields: sanitizedCustomFields,
     });
 
     // Send thank-you email to client and alert to admin via Resend
