@@ -198,7 +198,7 @@ export const DEFAULT_CONTENT = {
         type: "text",
         placeholder: "e.g. Weekdays 5:00 PM – 7:00 PM IST",
         options: [],
-        required: false,
+        required: true,
         enabled: true,
       },
       {
@@ -207,7 +207,7 @@ export const DEFAULT_CONTENT = {
         type: "text",
         placeholder: "e.g. English, Malayalam, Hindi",
         options: [],
-        required: false,
+        required: true,
         enabled: true,
       },
     ],
