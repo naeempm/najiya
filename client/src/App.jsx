@@ -667,20 +667,34 @@ function App({ initialPath, initialData = {} }) {
 
   const postSlug = route.view === "post" ? route.slug : null;
   const currentPost = postSlug ? postCache[postSlug] : undefined;
+  // Slugs whose request failed. That is not the same as "not found": a failed
+  // request must never mark an article as missing (and so noindex)
+  const [postErrors, setPostErrors] = useState({});
   useEffect(() => {
     // A prerendered post is refetched once in case it was edited since the build
     const stale = postSlug && postSlug === prerenderedSlug.current;
     if (!postSlug || (postSlug in postCache && !stale)) return;
     let cancelled = false;
     fetch(`${API_URL}/blog/${postSlug}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .catch(() => null)
+      .then((res) => {
+        if (res.ok) return res.json();
+        if (res.status === 404) return null;
+        throw new Error(`HTTP ${res.status}`);
+      })
       .then((post) => {
         if (cancelled) return;
         if (stale) prerenderedSlug.current = null;
         // Keep the prerendered copy if the refetch fails
         if (stale && !post) return;
         setPostCache((cache) => ({ ...cache, [postSlug]: post }));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        if (stale) {
+          prerenderedSlug.current = null;
+          return;
+        }
+        setPostErrors((errors) => ({ ...errors, [postSlug]: true }));
       });
     return () => {
       cancelled = true;
@@ -2080,6 +2094,7 @@ function App({ initialPath, initialData = {} }) {
           <BlogPost
             key={postSlug}
             post={currentPost}
+            failed={Boolean(postErrors[postSlug])}
             posts={posts}
             therapist={therapist}
             linkTo={linkTo}

@@ -380,6 +380,13 @@ async function connectToDatabase() {
 // Before the database step, so error responses also carry CORS headers
 app.use(cors());
 
+// API responses are data, not pages: keep them out of search results while
+// still letting crawlers fetch them to render the website
+app.use('/api', (_request, response, next) => {
+  response.set('X-Robots-Tag', 'noindex');
+  next();
+});
+
 app.use(async (_req, _res, next) => {
   try {
     await connectToDatabase();
@@ -436,6 +443,10 @@ app.get('/robots.txt', (_request, response) => {
 User-agent: *
 Allow: /
 Disallow: /admin
+# Blog posts published since the last site build are loaded from these public
+# endpoints when a page opens, so crawlers must be able to fetch them
+Allow: /api/blog
+Allow: /api/content
 Disallow: /api/
 
 Sitemap: https://www.speechconnect.in/sitemap.xml
