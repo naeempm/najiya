@@ -80,7 +80,22 @@ function relatedPosts(post, posts) {
 }
 
 // post: undefined while loading, null if not found
-export function BlogPost({ post, posts, therapist, linkTo, whatsappLink }) {
+export function BlogPost({ post, failed, posts, therapist, linkTo, whatsappLink }) {
+  if (post === undefined && failed) {
+    return (
+      <section className="page-section blog-page">
+        <div className="section-wrap section-head centered">
+          <span className="eyebrow">Blog</span>
+          <h1 className="page-main-heading">We couldn't load this article</h1>
+          <p className="lead">Please check your connection and refresh the page, or try again in a moment.</p>
+          <a className="primary-btn" {...linkTo(PAGE_PATHS.blog)}>
+            See all articles
+          </a>
+        </div>
+      </section>
+    );
+  }
+
   if (post === undefined) {
     return (
       <section className="page-section blog-page">
