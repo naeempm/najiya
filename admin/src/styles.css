@@ -2538,3 +2538,43 @@ button, input, textarea, select {
   accent-color: var(--accent-primary, #173b34);
   cursor: pointer;
 }
+
+/* ==========================================================================
+   GOOGLE SHEET AUTO-SYNC SETUP
+   ========================================================================== */
+
+.mb-lg {
+  margin-bottom: 24px;
+}
+
+.sheet-setup-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+}
+
+.sheet-setup-steps {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.sheet-setup-steps li {
+  margin-bottom: 6px;
+}
+
+.sheet-script-pre {
+  margin: 0;
+  padding: 14px;
+  max-height: 280px;
+  overflow: auto;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-app, #0f172a);
+  border: 1px solid var(--border-subtle, #334155);
+  color: var(--text-primary, #e2e8f0);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}

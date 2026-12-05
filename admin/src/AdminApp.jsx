@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import BlogManager from './BlogManager.jsx';
 import PatientsManager from './PatientsManager.jsx';
+import GoogleSheetSyncCard from './GoogleSheetSyncCard.jsx';
 
 const CLINIC_LOGO_URL = 'https://res.cloudinary.com/c4qcrdad/image/upload/v1793698975/speech_connect/logo.jpg';
 
@@ -2235,14 +2236,24 @@ function AdminApp() {
                 <h2>Patient Inquiries & Appointments</h2>
                 <p>Track booking consultations, patient contact details, and follow-up status.</p>
               </div>
-              <button
-                type="button"
-                className="min-btn secondary sm"
-                onClick={() => loadAppointments(true)}
-                disabled={loadingAppointments}
-              >
-                {loadingAppointments ? 'Refreshing...' : 'Refresh Inquiries'}
-              </button>
+              <div className="flex-row-gap">
+                <button
+                  type="button"
+                  className="min-btn ghost sm"
+                  onClick={() => setActiveTab('settings')}
+                  title="Configure Google Sheet Auto-Sync"
+                >
+                  Google Sheet Sync
+                </button>
+                <button
+                  type="button"
+                  className="min-btn secondary sm"
+                  onClick={() => loadAppointments(true)}
+                  disabled={loadingAppointments}
+                >
+                  {loadingAppointments ? 'Refreshing...' : 'Refresh Inquiries'}
+                </button>
+              </div>
             </div>
 
             {/* Controls Bar: Filter tabs + Search */}
@@ -2606,9 +2617,11 @@ function AdminApp() {
             <div className="pane-header">
               <div>
                 <h2>System & Sync Settings</h2>
-                <p>Manage connection parameters, reset content defaults, and inspect runtime health.</p>
+                <p>Connect your Google Enquiry Sheet, manage sync settings, and inspect runtime health.</p>
               </div>
             </div>
+
+            <GoogleSheetSyncCard apiUrl={API_URL} token={token} showToast={showToast} />
 
             <div className="min-card max-w-lg">
               <div className="card-title">Database & Backend Diagnostic</div>

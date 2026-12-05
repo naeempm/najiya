@@ -10,6 +10,11 @@ import { sendAppointmentNotificationEmails } from './emailService.js';
 // Kept outside api/: Vercel turns every file in api/ into its own endpoint
 import { registerBlogRoutes } from '../lib/blog.js';
 import { registerPatientRoutes } from '../lib/patients.js';
+import {
+  registerGoogleSheetRoutes,
+  sendLeadToGoogleSheet,
+  updateLeadStatusInGoogleSheet,
+} from '../lib/googleSheetSync.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -387,11 +392,26 @@ app.use('/api', (_request, response, next) => {
   next();
 });
 
+let dbFallbackLogged = false;
+let localContentCache = { ...DEFAULT_CONTENT };
+const localAppointments = [];
+
+function isLocalMemoryMode() {
+  return process.env.NODE_ENV !== 'production' && mongoose.connection.readyState !== 1;
+}
+
 app.use(async (_req, _res, next) => {
   try {
     await connectToDatabase();
     next();
   } catch (error) {
+    if (process.env.NODE_ENV !== 'production') {
+      if (!dbFallbackLogged) {
+        console.warn('[Local Dev] MongoDB unavailable, running in local in-memory mode:', error.message);
+        dbFallbackLogged = true;
+      }
+      return next();
+    }
     next(error);
   }
 });
@@ -574,6 +594,9 @@ app.post('/api/cloudinary/migrate-local-images', authenticateToken, async (reque
 });
 
 app.get('/api/content', async (_request, response) => {
+  if (isLocalMemoryMode()) {
+    return response.json(localContentCache);
+  }
   try {
     let siteContent = await SiteContent.findOne({ key: 'main_content' });
     if (!siteContent) {
@@ -596,6 +619,11 @@ app.put('/api/content', authenticateToken, async (request, response, next) => {
       return response.status(400).json({ error: 'Invalid content payload.' });
     }
 
+    if (isLocalMemoryMode()) {
+      localContentCache = updatedContent;
+      return response.json(localContentCache);
+    }
+
     const doc = await SiteContent.findOneAndUpdate(
       { key: 'main_content' },
       { content: updatedContent },
@@ -610,8 +638,12 @@ app.put('/api/content', authenticateToken, async (request, response, next) => {
 
 registerBlogRoutes(app, authenticateToken);
 registerPatientRoutes(app, authenticateToken);
+registerGoogleSheetRoutes(app, authenticateToken, Appointment);
 
 app.get('/api/appointments', authenticateToken, async (_request, response, next) => {
+  if (isLocalMemoryMode()) {
+    return response.json([...localAppointments].reverse());
+  }
   try {
     const appointments = await Appointment.find().sort({ createdAt: -1 });
     response.json(appointments);
@@ -638,31 +670,68 @@ app.post('/api/appointments', async (request, response, next) => {
     : [];
 
   try {
-    const appointment = await Appointment.create({
-      name,
-      email: email || '',
-      age: age || '',
-      gender: gender || '',
-      phone: phone || '',
-      country: country || '',
-      service: service || 'Appointment request',
-      message: message || '',
-      concerns: concerns || '',
-      customFields: sanitizedCustomFields,
-    });
+    const appointment = isLocalMemoryMode()
+      ? (() => {
+          const item = {
+            id: `local_${Date.now()}`,
+            name,
+            email: email || '',
+            age: age || '',
+            gender: gender || '',
+            phone: phone || '',
+            country: country || '',
+            service: service || 'Appointment request',
+            message: message || '',
+            concerns: concerns || '',
+            customFields: sanitizedCustomFields,
+            status: 'new',
+            createdAt: new Date().toISOString(),
+          };
+          localAppointments.push(item);
+          return item;
+        })()
+      : await Appointment.create({
+          name,
+          email: email || '',
+          age: age || '',
+          gender: gender || '',
+          phone: phone || '',
+          country: country || '',
+          service: service || 'Appointment request',
+          message: message || '',
+          concerns: concerns || '',
+          customFields: sanitizedCustomFields,
+        });
 
-    // Send thank-you email to client and alert to admin via Resend
+    // Send notification emails and sync to Google Enquiry Sheet in parallel
     let emailStatus = null;
-    try {
-      emailStatus = await sendAppointmentNotificationEmails(appointment);
+    let sheetSyncStatus = null;
+    const [emailResult, sheetResult] = await Promise.allSettled([
+      sendAppointmentNotificationEmails(appointment),
+      sendLeadToGoogleSheet(appointment),
+    ]);
+
+    if (emailResult.status === 'fulfilled') {
+      emailStatus = emailResult.value;
       console.log('[Resend Notification Status]:', emailStatus);
-    } catch (emailErr) {
-      console.error('[Resend Notification Error]:', emailErr);
+    } else {
+      console.error('[Resend Notification Error]:', emailResult.reason);
     }
 
+    if (sheetResult.status === 'fulfilled') {
+      sheetSyncStatus = sheetResult.value;
+      if (sheetSyncStatus?.synced) {
+        console.log('[Google Sheet Sync]: Lead appended successfully');
+      }
+    } else {
+      console.error('[Google Sheet Sync Error]:', sheetResult.reason);
+    }
+
+    const serialized = typeof appointment.toJSON === 'function' ? appointment.toJSON() : appointment;
     return response.status(201).json({
-      ...appointment.toJSON(),
+      ...serialized,
       emailStatus,
+      sheetSyncStatus,
     });
   } catch (error) {
     return next(error);
@@ -688,13 +757,24 @@ app.patch('/api/appointments/:id', authenticateToken, async (request, response, 
     if (!['new', 'contacted', 'completed'].includes(status)) {
       return response.status(400).json({ error: 'Invalid status value.' });
     }
-    const appointment = await Appointment.findByIdAndUpdate(
-      request.params.id,
-      { status },
-      { new: true }
-    );
+    let appointment;
+    if (isLocalMemoryMode()) {
+      appointment = localAppointments.find((item) => item.id === request.params.id);
+      if (appointment) appointment.status = status;
+    } else {
+      appointment = await Appointment.findByIdAndUpdate(
+        request.params.id,
+        { status },
+        { new: true }
+      );
+    }
     if (!appointment) {
       return response.status(404).json({ error: 'Appointment request not found.' });
+    }
+    try {
+      await updateLeadStatusInGoogleSheet(appointment.id, status);
+    } catch (sheetErr) {
+      console.error('[Google Sheet Status Sync Error]:', sheetErr);
     }
     response.json(appointment);
   } catch (error) {
