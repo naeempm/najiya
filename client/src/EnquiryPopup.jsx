@@ -6,7 +6,14 @@ const DELAY_MS = 10000;
 const SEEN_KEY = "enquiry-popup-seen"; // sessionStorage: once per visit
 const SENT_KEY = "enquiry-popup-sent"; // localStorage: never after an enquiry
 
-const EMPTY_ENQUIRY = { name: "", phone: "", country: "", concerns: "" };
+const EMPTY_ENQUIRY = {
+  name: "",
+  phone: "",
+  country: "",
+  preferredTimings: "",
+  language: "",
+  concerns: "",
+};
 
 function alreadyHandled() {
   try {
@@ -56,14 +63,33 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
     setState("sending");
 
     try {
+      const customFields = [
+        form.country.trim()
+          ? { id: "country_place", label: "Country / Place", value: form.country.trim() }
+          : null,
+        form.preferredTimings.trim()
+          ? {
+              id: "preferred_timings_ist",
+              label: "Preferred timings for appointment in IST",
+              value: form.preferredTimings.trim(),
+            }
+          : null,
+        form.language.trim()
+          ? { id: "language", label: "Language", value: form.language.trim() }
+          : null,
+      ].filter(Boolean);
+
       const response = await fetch(`${API_URL}/appointments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
+          name: form.name,
+          phone: form.phone,
+          country: form.country,
           // The API requires concerns, but the message is optional here
           concerns: form.concerns.trim() || "No message left",
           service: "Website enquiry",
+          customFields,
         }),
       });
       if (!response.ok) throw new Error("Request failed");
@@ -154,7 +180,7 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
 
               <div className="form-field">
                 <label className="form-label" htmlFor="enquiry-country">
-                  Country <span className="field-hint">(optional)</span>
+                  Country / Place <span className="field-hint">(optional)</span>
                 </label>
                 <input
                   id="enquiry-country"
@@ -163,7 +189,7 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
                   list="enquiry-country-options"
                   autoComplete="country-name"
                   className="form-input"
-                  placeholder="e.g. India, United Arab Emirates"
+                  placeholder="e.g. Kerala, India / Dubai, UAE / London, UK / New York, US"
                   value={form.country}
                   onChange={updateField}
                 />
@@ -172,6 +198,38 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
                     <option key={name} value={name} />
                   ))}
                 </datalist>
+              </div>
+
+              <div className="form-field">
+                <label className="form-label" htmlFor="enquiry-timings">
+                  Preferred timings for appointment in IST <span className="req" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="enquiry-timings"
+                  name="preferredTimings"
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. Weekdays 5:00 PM – 7:00 PM IST"
+                  value={form.preferredTimings}
+                  onChange={updateField}
+                  required
+                />
+              </div>
+
+              <div className="form-field">
+                <label className="form-label" htmlFor="enquiry-language">
+                  Language <span className="req" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="enquiry-language"
+                  name="language"
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. English, Malayalam, Hindi"
+                  value={form.language}
+                  onChange={updateField}
+                  required
+                />
               </div>
 
               <div className="form-field">
