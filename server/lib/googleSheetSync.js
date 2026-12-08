@@ -39,7 +39,7 @@ function getCustomFieldValue(appointment, targetId) {
 
 function getOtherCustomFields(appointment) {
   if (!Array.isArray(appointment?.customFields)) return '';
-  const knownIds = new Set(['country_place', 'preferred_timings_ist', 'language']);
+  const knownIds = new Set(['country_place', 'preferred_timings', 'preferred_timings_ist', 'language']);
   return appointment.customFields
     .filter((cf) => cf && !knownIds.has(cf.id) && String(cf.value || '').trim())
     .map((cf) => `${cf.label || cf.id}: ${String(cf.value).trim()}`)
@@ -81,6 +81,7 @@ export function formatAppointmentForSheet(appointment) {
     getCustomFieldValue(doc, 'country_place') || String(doc.country || '').trim()
   );
   const preferredTimingsIST = capitalizeFirst(getCustomFieldValue(doc, 'preferred_timings_ist'));
+  const preferredTimingsLocal = getCustomFieldValue(doc, 'preferred_timings');
   const language = toTitleCase(getCustomFieldValue(doc, 'language'));
   const extraFields = getOtherCustomFields(doc);
 
@@ -93,6 +94,7 @@ export function formatAppointmentForSheet(appointment) {
 
   const remarkParts = [];
   if (preferredTimingsIST) remarkParts.push(`Preferred Timings (IST): ${preferredTimingsIST}`);
+  if (preferredTimingsLocal) remarkParts.push(`Patient's local time: ${preferredTimingsLocal}`);
   if (doc.gender) remarkParts.push(`Gender: ${toTitleCase(doc.gender)}`);
   if (doc.email) remarkParts.push(`Email: ${String(doc.email).trim()}`);
 

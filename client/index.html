@@ -17,6 +17,28 @@
       })();
     </script>
 
+    <!-- Fixed 100% look on computers: when the screen is scaled to 125%-175%
+         (Windows display scaling or browser zoom), shrink the page back to
+         its 100% size. Phones, tablets and Retina screens (2x) are left alone.
+         Trade-off chosen by the owner: Ctrl+ zoom no longer enlarges the site. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var desktop = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)");
+        function apply() {
+          var dpr = window.devicePixelRatio || 1;
+          var zoom = desktop && desktop.matches && dpr >= 1.1 && dpr < 1.9 ? 1 / dpr : 1;
+          root.style.zoom = zoom === 1 ? "" : String(zoom);
+          root.style.setProperty("--page-zoom", String(zoom));
+          // Re-check when the scale changes (moving windows between screens, zooming)
+          if (window.matchMedia) {
+            window.matchMedia("(resolution: " + dpr + "dppx)").addEventListener("change", apply, { once: true });
+          }
+        }
+        apply();
+      })();
+    </script>
+
     <!-- Page-specific title, meta tags and JSON-LD (see src/seo.js).
          The prerender step replaces everything between these markers. -->
     <!--seo:start-->
