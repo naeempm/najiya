@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./ui.jsx";
 import { API_URL, COUNTRY_OPTIONS, PAGE_PATHS } from "./site.js";
+import { convertTimingsText, detectTimeZone, zoneLabel } from "./timezones.js";
 
 const DELAY_MS = 10000;
 const SEEN_KEY = "enquiry-popup-seen"; // sessionStorage: once per visit
@@ -63,17 +64,17 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
     setState("sending");
 
     try {
+      // The visitor gives times in their own clock; India time is worked out
+      // here, where their time zone is known, so the admin sees both
+      const times = convertTimingsText(form.preferredTimings, detectTimeZone(form.country));
       const customFields = [
         form.country.trim()
           ? { id: "country_place", label: "Country / Place", value: form.country.trim() }
           : null,
-        form.preferredTimings.trim()
-          ? {
-              id: "preferred_timings_ist",
-              label: "Preferred timings for appointment in IST",
-              value: form.preferredTimings.trim(),
-            }
-          : null,
+        times.same
+          ? null
+          : { id: "preferred_timings", label: "Preferred timings (patient's local time)", value: times.local },
+        times.ist ? { id: "preferred_timings_ist", label: "Preferred timings (IST)", value: times.ist } : null,
         form.language.trim()
           ? { id: "language", label: "Language", value: form.language.trim() }
           : null,
@@ -180,7 +181,7 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
 
               <div className="form-field">
                 <label className="form-label" htmlFor="enquiry-country">
-                  Country / Place <span className="field-hint">(optional)</span>
+                  Country / Place <span className="req" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="enquiry-country"
@@ -192,6 +193,7 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
                   placeholder="e.g. Kerala, India / Dubai, UAE / London, UK / New York, US"
                   value={form.country}
                   onChange={updateField}
+                  required
                 />
                 <datalist id="enquiry-country-options">
                   {COUNTRY_OPTIONS.map((name) => (
@@ -200,20 +202,24 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
                 </datalist>
               </div>
 
-              <div className="form-field">
+              <div className="form-field enquiry-timings">
                 <label className="form-label" htmlFor="enquiry-timings">
-                  Preferred timings for appointment in IST <span className="req" aria-hidden="true">*</span>
+                  Preferred timings <span className="req" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="enquiry-timings"
                   name="preferredTimings"
                   type="text"
                   className="form-input"
-                  placeholder="e.g. Weekdays 5:00 PM – 7:00 PM IST"
+                  placeholder="e.g. Weekdays 5:00 PM – 7:00 PM"
                   value={form.preferredTimings}
                   onChange={updateField}
+                  aria-describedby="enquiry-timings-hint"
                   required
                 />
+                <span className="field-hint" id="enquiry-timings-hint">
+                  In your local time ({zoneLabel(detectTimeZone(form.country))})
+                </span>
               </div>
 
               <div className="form-field">
