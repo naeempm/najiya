@@ -2578,3 +2578,52 @@ button, input, textarea, select {
   font-size: 0.78rem;
   line-height: 1.5;
 }
+
+/* ==========================================================================
+   PAYMENTS
+   ========================================================================== */
+
+.payment-notice {
+  margin-bottom: 16px;
+  padding: 12px 18px;
+  color: var(--accent-amber);
+  background: var(--accent-amber-subtle);
+}
+
+.payment-ready {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-color: var(--accent-primary);
+}
+
+.payment-ready > a {
+  color: var(--accent-blue);
+  overflow-wrap: anywhere;
+}
+
+.payment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+}
+
+.payment-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-amount {
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+.payment-actions {
+  grid-column: 1 / -1;
+}
