@@ -31,7 +31,9 @@ function isValidZone(zone) {
 
 export function detectTimeZone(countryText = "") {
   try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Some browsers still report India's old zone name
+    if (zone === "Asia/Calcutta") zone = PRACTICE_ZONE;
     if (zone && isValidZone(zone)) return zone;
   } catch {
     // Fall through to the country

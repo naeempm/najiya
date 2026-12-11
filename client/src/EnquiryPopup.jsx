@@ -265,7 +265,7 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
                   id="enquiry-concerns"
                   name="concerns"
                   className="form-input form-textarea"
-                  rows="3"
+                  rows="2"
                   placeholder="e.g. My 3-year-old is not talking yet"
                   value={form.concerns}
                   onChange={updateField}
