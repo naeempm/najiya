@@ -17,17 +17,18 @@
       })();
     </script>
 
-    <!-- Fixed 100% look on computers: when the screen is scaled to 125%-175%
-         (Windows display scaling or browser zoom), shrink the page back to
-         its 100% size. Phones, tablets and Retina screens (2x) are left alone.
-         Trade-off chosen by the owner: Ctrl+ zoom no longer enlarges the site. -->
+    <!-- Fixed 125% look on computers: whatever the screen scaling or browser
+         zoom (100%-175%), the page is sized as it looks at 125%. Phones,
+         tablets and Retina screens (2x) are left alone.
+         Trade-off chosen by the owner: Ctrl+ zoom no longer changes the size. -->
     <script>
       (function () {
         var root = document.documentElement;
         var desktop = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)");
         function apply() {
           var dpr = window.devicePixelRatio || 1;
-          var zoom = desktop && desktop.matches && dpr >= 1.1 && dpr < 1.9 ? 1 / dpr : 1;
+          var zoom = desktop && desktop.matches && dpr >= 0.9 && dpr < 1.9 ? 1.25 / dpr : 1;
+          if (Math.abs(zoom - 1) < 0.01) zoom = 1;
           root.style.zoom = zoom === 1 ? "" : String(zoom);
           root.style.setProperty("--page-zoom", String(zoom));
           // Re-check when the scale changes (moving windows between screens, zooming)
