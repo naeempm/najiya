@@ -26,6 +26,10 @@
     {
       "source": "/blog/:slug",
       "destination": "/app-shell.html"
+    },
+    {
+      "source": "/pay/:code",
+      "destination": "https://najiya.vercel.app/pay/:code"
     }
   ],
   "headers": [

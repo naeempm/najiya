@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import BlogManager from './BlogManager.jsx';
 import PatientsManager from './PatientsManager.jsx';
+import PaymentsManager from './PaymentsManager.jsx';
 import GoogleSheetSyncCard from './GoogleSheetSyncCard.jsx';
 
 const CLINIC_LOGO_URL = 'https://res.cloudinary.com/c4qcrdad/image/upload/v1793698975/speech_connect/logo.jpg';
@@ -252,7 +253,7 @@ function AdminApp() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   // App navigation
-  const [activeTab, setActiveTab] = useState('content'); // 'content' | 'requests' | 'patients' | 'blog' | 'overview' | 'settings'
+  const [activeTab, setActiveTab] = useState('content'); // 'content' | 'requests' | 'patients' | 'payments' | 'blog' | 'overview' | 'settings'
   // Details carried from an inquiry into the new-patient form
   const [patientPrefill, setPatientPrefill] = useState(null);
   const [contentSection, setContentSection] = useState('therapist'); // 'therapist' | 'hero' | 'services' | 'highlights' | 'tags' | 'availability'
@@ -1159,6 +1160,22 @@ function AdminApp() {
 
           <button
             type="button"
+            className={`nav-item ${activeTab === 'payments' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveTab('payments');
+              setSidebarOpen(false);
+            }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+              <line x1="6" y1="15" x2="10" y2="15" />
+            </svg>
+            <span>Payments</span>
+          </button>
+
+          <button
+            type="button"
             className={`nav-item ${activeTab === 'blog' ? 'active' : ''}`}
             onClick={() => {
               setActiveTab('blog');
@@ -1264,6 +1281,7 @@ function AdminApp() {
               {activeTab === 'content' && 'Site Content Manager'}
               {activeTab === 'requests' && 'Patient Inquiries'}
               {activeTab === 'patients' && 'Patients & Sessions'}
+              {activeTab === 'payments' && 'Payments'}
               {activeTab === 'blog' && 'Blog'}
               {activeTab === 'overview' && 'System Overview'}
               {activeTab === 'settings' && 'System Settings'}
@@ -2495,6 +2513,17 @@ function AdminApp() {
                 })
               )}
             </div>
+          </main>
+        )}
+
+        {activeTab === 'payments' && (
+          <main className="min-content-area">
+            <PaymentsManager
+              apiUrl={API_URL}
+              token={token}
+              showToast={showToast}
+              onSessionExpired={handleLogout}
+            />
           </main>
         )}
 

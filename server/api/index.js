@@ -10,6 +10,7 @@ import { sendAppointmentNotificationEmails } from './emailService.js';
 // Kept outside api/: Vercel turns every file in api/ into its own endpoint
 import { registerBlogRoutes } from '../lib/blog.js';
 import { registerPatientRoutes } from '../lib/patients.js';
+import { registerPaymentRoutes } from '../lib/payments.js';
 import {
   registerGoogleSheetRoutes,
   sendLeadToGoogleSheet,
@@ -647,6 +648,7 @@ app.put('/api/content', authenticateToken, async (request, response, next) => {
 
 registerBlogRoutes(app, authenticateToken);
 registerPatientRoutes(app, authenticateToken);
+registerPaymentRoutes(app, authenticateToken);
 registerGoogleSheetRoutes(app, authenticateToken, Appointment);
 
 app.get('/api/appointments', authenticateToken, async (_request, response, next) => {
