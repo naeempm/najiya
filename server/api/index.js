@@ -343,6 +343,15 @@ const DEFAULT_CONTENT = {
         required: true,
         enabled: true,
       },
+      {
+        id: 'profession',
+        label: 'Profession',
+        type: 'text',
+        placeholder: 'e.g. Student, Teacher, Engineer, Homemaker',
+        options: [],
+        required: false,
+        enabled: true,
+      },
     ],
   },
 };

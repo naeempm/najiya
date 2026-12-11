@@ -13,6 +13,7 @@ const EMPTY_ENQUIRY = {
   country: "",
   preferredTimings: "",
   language: "",
+  profession: "",
   concerns: "",
 };
 
@@ -77,6 +78,9 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
         times.ist ? { id: "preferred_timings_ist", label: "Preferred timings (IST)", value: times.ist } : null,
         form.language.trim()
           ? { id: "language", label: "Language", value: form.language.trim() }
+          : null,
+        form.profession.trim()
+          ? { id: "profession", label: "Profession", value: form.profession.trim() }
           : null,
       ].filter(Boolean);
 
@@ -235,6 +239,21 @@ export default function EnquiryPopup({ paused, whatsappLink }) {
                   value={form.language}
                   onChange={updateField}
                   required
+                />
+              </div>
+
+              <div className="form-field">
+                <label className="form-label" htmlFor="enquiry-profession">
+                  Profession <span className="field-hint">(optional)</span>
+                </label>
+                <input
+                  id="enquiry-profession"
+                  name="profession"
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. Student, Teacher, Engineer, Homemaker"
+                  value={form.profession}
+                  onChange={updateField}
                 />
               </div>
 
