@@ -372,9 +372,17 @@ function AdminApp() {
           enquiryForm: {
             ...DEFAULT_CONTENT.enquiryForm,
             ...(data.enquiryForm || {}),
-            customFields: Array.isArray(data.enquiryForm?.customFields)
-              ? data.enquiryForm.customFields
-              : DEFAULT_CONTENT.enquiryForm.customFields,
+            // Add newer default fields (e.g. Profession) missing from older saved content
+            customFields: (() => {
+              const saved = Array.isArray(data.enquiryForm?.customFields)
+                ? data.enquiryForm.customFields
+                : DEFAULT_CONTENT.enquiryForm.customFields;
+              const savedIds = new Set(saved.map((field) => field && field.id));
+              return [
+                ...saved,
+                ...DEFAULT_CONTENT.enquiryForm.customFields.filter((field) => !savedIds.has(field.id)),
+              ];
+            })(),
           },
         };
         setSavedContent(merged);

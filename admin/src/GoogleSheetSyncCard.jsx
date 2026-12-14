@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 const APPS_SCRIPT_CODE = `// Optional: set a specific tab name (e.g. "December'26"), or leave '' to use the first tab automatically.
 var TARGET_SHEET_NAME = '';
 
-var STATUS_FALLBACK_COLORS = {
+var STATUS_COLORS = {
   new: '#f4cccc',       // Red: NOT CONTACTED
-  contacted: '#fff2cc', // Yellow: CONTACTED, BUT APPOINTMENT NOT SCHEDULED
+  contacted: '#ffff00', // Yellow: CONTACTED, BUT APPOINTMENT NOT SCHEDULED
   completed: '#d9ead3'  // Green: APPOINTMENT SCHEDULED
 };
 
@@ -24,13 +24,12 @@ function getTargetSheet_() {
   return ss.getSheets()[0];
 }
 
-function getStatusColor_(sheet, statusKey) {
-  var legendCell = statusKey === 'new' ? 'L2' : statusKey === 'contacted' ? 'L3' : statusKey === 'completed' ? 'L4' : '';
-  if (legendCell) {
-    var bg = String(sheet.getRange(legendCell).getBackground() || '').toLowerCase();
-    if (bg && bg !== '#ffffff' && bg !== 'white') return bg;
-  }
-  return STATUS_FALLBACK_COLORS[statusKey] || null;
+function normalizeHeader_(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/\\s+/g, ' ')
+    .trim();
 }
 
 function toTitleCase_(val) {
@@ -45,15 +44,81 @@ function capitalizeFirst_(val) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// Find the next empty row looking ONLY at Columns A-J (so legend in L2:M4 is never affected)
-function getNextEmptyRow_(sheet) {
+// Read Row 1 headers and auto-insert "Extra's" right after "Preferred Timing (IST)" & before "STATUS" if missing
+function ensureHeadersAndMap_(sheet) {
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  var rawHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+
+  var hasExtras = false;
+  var statusCol = -1;
+  var timingIstCol = -1;
+
+  for (var i = 0; i < rawHeaders.length; i++) {
+    var norm = normalizeHeader_(rawHeaders[i]);
+    if (norm === 'extras' || norm === 'extra') hasExtras = true;
+    if (norm === 'status' && statusCol === -1) statusCol = i + 1;
+    if (norm.indexOf('preferred timing') !== -1 && norm.indexOf('ist') !== -1) timingIstCol = i + 1;
+  }
+
+  if (!hasExtras) {
+    var insertAt = statusCol > 0 ? statusCol : (timingIstCol > 0 ? timingIstCol + 1 : lastCol + 1);
+    if (insertAt <= lastCol) {
+      sheet.insertColumnBefore(insertAt);
+    }
+    var headerCell = sheet.getRange(1, insertAt);
+    headerCell.setValue("Extra's");
+    headerCell.setFontWeight('bold');
+    headerCell.setHorizontalAlignment('center');
+    headerCell.setVerticalAlignment('middle');
+    headerCell.setBackground('#ffffff');
+    headerCell.setWrap(true);
+    if (timingIstCol > 0) {
+      var refHeader = sheet.getRange(1, timingIstCol);
+      headerCell.setFontFamily(refHeader.getFontFamily() || 'Arial');
+      headerCell.setFontSize(refHeader.getFontSize() || 10);
+    }
+    lastCol = sheet.getLastColumn();
+    rawHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  }
+
+  var map = {};
+  var maxUsedCol = 1;
+  for (var c = 0; c < rawHeaders.length; c++) {
+    var h = normalizeHeader_(rawHeaders[c]);
+    if (!h) continue;
+    var colNum = c + 1;
+    maxUsedCol = colNum;
+
+    if (h === 'date') map.date = colNum;
+    else if (h === 'name') map.name = colNum;
+    else if (h === 'age') map.age = colNum;
+    else if (h === 'gender') map.gender = colNum;
+    else if (h.indexOf('country') !== -1 || h.indexOf('place') !== -1) map.countryPlace = colNum;
+    else if (h === 'language') map.language = colNum;
+    else if (h === 'profession') map.profession = colNum;
+    else if (h.indexOf('concern') !== -1) map.concerns = colNum;
+    else if (h === 'contact' || h === 'phone' || h.indexOf('mobile') !== -1) map.phone = colNum;
+    else if (h === 'email') map.email = colNum;
+    else if (h.indexOf('enquiry mode') !== -1 || h.indexOf('mode') !== -1) map.enquiryMode = colNum;
+    else if (h.indexOf('preferred timing') !== -1 && h.indexOf('ist') !== -1) map.preferredTimingsIST = colNum;
+    else if (h.indexOf('preferred timing') !== -1) map.preferredTimingsLocal = colNum;
+    else if (h === 'extras' || h === 'extra') map.extras = colNum;
+    else if (h === 'status') map.status = colNum;
+    else if (h === 'remarks' || h === 'remark') map.remarks = colNum;
+  }
+
+  map.maxUsedCol = maxUsedCol;
+  return map;
+}
+
+function getNextEmptyRow_(sheet, maxUsedCol) {
   var maxRow = Math.max(sheet.getLastRow(), 1);
   if (maxRow < 2) return 2;
-  var values = sheet.getRange(2, 1, maxRow - 1, 10).getValues();
+  var values = sheet.getRange(2, 1, maxRow - 1, maxUsedCol).getValues();
   var lastDataOffset = -1;
   for (var i = values.length - 1; i >= 0; i--) {
     var hasData = false;
-    for (var c = 0; c < 10; c++) {
+    for (var c = 0; c < maxUsedCol; c++) {
       if (String(values[i][c] || '').trim() !== '') {
         hasData = true;
         break;
@@ -67,7 +132,6 @@ function getNextEmptyRow_(sheet) {
   return lastDataOffset === -1 ? 2 : lastDataOffset + 3;
 }
 
-// Track Inquiry IDs via cell notes on Column A so Columns K+ and L2:M4 legend stay untouched
 function getExistingIdMap_(sheet) {
   var map = {};
   var lastRow = sheet.getLastRow();
@@ -83,40 +147,46 @@ function getExistingIdMap_(sheet) {
   return map;
 }
 
-function leadToRow_(lead) {
+function writeLeadRow_(sheet, colMap, rowNum, lead) {
+  var totalCols = colMap.maxUsedCol;
+  var rowValues = [];
+  for (var i = 0; i < totalCols; i++) rowValues.push('');
+
   var statusKey = String(lead.status || 'new').toLowerCase();
   var dateVal = lead.dateShortIST || lead.createdAtIST || '';
-  return [
-    dateVal ? "'" + String(dateVal) : '',
-    toTitleCase_(lead.name || ''),
-    lead.age || '',
-    toTitleCase_(lead.countryPlace || ''),
-    toTitleCase_(lead.language || ''),
-    capitalizeFirst_(lead.concerns || ''),
-    lead.phone ? "'" + String(lead.phone) : '',
-    toTitleCase_(lead.enquiryMode || 'Website'),
-    STATUS_LABELS[statusKey] || capitalizeFirst_(lead.status || 'New'),
-    capitalizeFirst_(lead.remarks || '')
-  ];
-}
 
-function writeLeadRow_(sheet, rowNum, lead) {
-  var rowValues = leadToRow_(lead);
-  var rowRange = sheet.getRange(rowNum, 1, 1, 10);
-  if (rowNum > 2) {
-    var prevCell = sheet.getRange(rowNum - 1, 2);
+  if (colMap.date) rowValues[colMap.date - 1] = dateVal ? "'" + String(dateVal) : '';
+  if (colMap.name) rowValues[colMap.name - 1] = toTitleCase_(lead.name || '');
+  if (colMap.age) rowValues[colMap.age - 1] = lead.age || '';
+  if (colMap.gender) rowValues[colMap.gender - 1] = toTitleCase_(lead.gender || '');
+  if (colMap.countryPlace) rowValues[colMap.countryPlace - 1] = toTitleCase_(lead.countryPlace || '');
+  if (colMap.language) rowValues[colMap.language - 1] = toTitleCase_(lead.language || '');
+  if (colMap.profession) rowValues[colMap.profession - 1] = toTitleCase_(lead.profession || '');
+  if (colMap.concerns) rowValues[colMap.concerns - 1] = capitalizeFirst_(lead.concerns || '');
+  if (colMap.phone) rowValues[colMap.phone - 1] = lead.phone ? "'" + String(lead.phone) : '';
+  if (colMap.email) rowValues[colMap.email - 1] = String(lead.email || '').trim();
+  if (colMap.enquiryMode) rowValues[colMap.enquiryMode - 1] = toTitleCase_(lead.enquiryMode || 'Website');
+  if (colMap.preferredTimingsLocal) rowValues[colMap.preferredTimingsLocal - 1] = capitalizeFirst_(lead.preferredTimingsLocal || '');
+  if (colMap.preferredTimingsIST) rowValues[colMap.preferredTimingsIST - 1] = capitalizeFirst_(lead.preferredTimingsIST || '');
+  if (colMap.extras) rowValues[colMap.extras - 1] = capitalizeFirst_(lead.extras || '');
+  if (colMap.status) rowValues[colMap.status - 1] = STATUS_LABELS[statusKey] || capitalizeFirst_(lead.status || 'New');
+
+  var rowRange = sheet.getRange(rowNum, 1, 1, totalCols);
+  if (rowNum > 2 && colMap.name) {
+    var prevCell = sheet.getRange(rowNum - 1, colMap.name);
     rowRange.setFontFamily(prevCell.getFontFamily() || 'Arial');
     rowRange.setFontSize(prevCell.getFontSize() || 10);
   }
+
   rowRange.setValues([rowValues]);
   rowRange.setHorizontalAlignment('center');
   rowRange.setVerticalAlignment('middle');
   rowRange.setWrap(true);
-  var statusKey = String(lead.status || 'new').toLowerCase();
-  var color = getStatusColor_(sheet, statusKey);
-  if (color) {
-    sheet.getRange(rowNum, 2).setBackground(color);
+
+  if (colMap.name && STATUS_COLORS[statusKey]) {
+    sheet.getRange(rowNum, colMap.name).setBackground(STATUS_COLORS[statusKey]);
   }
+
   if (lead.id) {
     sheet.getRange(rowNum, 1).setNote('SC_ID:' + String(lead.id));
   }
@@ -131,10 +201,11 @@ function doPost(e) {
   try {
     var payload = JSON.parse(e.postData && e.postData.contents ? e.postData.contents : '{}');
     var sheet = getTargetSheet_();
+    var colMap = ensureHeadersAndMap_(sheet);
     var action = payload.action || 'append';
 
     if (action === 'test') {
-      return jsonOut_({ ok: true, sheetName: sheet.getName() });
+      return jsonOut_({ ok: true, sheetName: sheet.getName(), extrasColumnReady: Boolean(colMap.extras) });
     }
 
     if (action === 'append' && payload.lead) {
@@ -143,14 +214,14 @@ function doPost(e) {
       if (leadId && existing[leadId]) {
         return jsonOut_({ ok: true, skipped: true, row: existing[leadId] });
       }
-      var nextRow = getNextEmptyRow_(sheet);
-      writeLeadRow_(sheet, nextRow, payload.lead);
+      var nextRow = getNextEmptyRow_(sheet, colMap.maxUsedCol);
+      writeLeadRow_(sheet, colMap, nextRow, payload.lead);
       return jsonOut_({ ok: true, added: 1, row: nextRow });
     }
 
     if (action === 'sync_all' && Array.isArray(payload.leads)) {
       var existingMap = getExistingIdMap_(sheet);
-      var nextRowNum = getNextEmptyRow_(sheet);
+      var nextRowNum = getNextEmptyRow_(sheet, colMap.maxUsedCol);
       var added = 0;
       var skipped = 0;
       for (var i = 0; i < payload.leads.length; i++) {
@@ -159,7 +230,7 @@ function doPost(e) {
         if (itemId && existingMap[itemId]) {
           skipped++;
         } else {
-          writeLeadRow_(sheet, nextRowNum, item);
+          writeLeadRow_(sheet, colMap, nextRowNum, item);
           if (itemId) existingMap[itemId] = nextRowNum;
           nextRowNum++;
           added++;
@@ -173,10 +244,11 @@ function doPost(e) {
       var rowNum = idMap[String(payload.id).trim()];
       if (rowNum) {
         var statusKey = String(payload.status || 'new').toLowerCase();
-        sheet.getRange(rowNum, 9).setValue(STATUS_LABELS[statusKey] || capitalizeFirst_(payload.status || 'New'));
-        var color = getStatusColor_(sheet, statusKey);
-        if (color) {
-          sheet.getRange(rowNum, 2).setBackground(color);
+        if (colMap.status) {
+          sheet.getRange(rowNum, colMap.status).setValue(STATUS_LABELS[statusKey] || capitalizeFirst_(payload.status || 'New'));
+        }
+        if (colMap.name && STATUS_COLORS[statusKey]) {
+          sheet.getRange(rowNum, colMap.name).setBackground(STATUS_COLORS[statusKey]);
         }
         return jsonOut_({ ok: true, updated: true, row: rowNum });
       }

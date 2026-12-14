@@ -81,24 +81,11 @@ export function formatAppointmentForSheet(appointment) {
     getCustomFieldValue(doc, 'country_place') || String(doc.country || '').trim()
   );
   const preferredTimingsIST = capitalizeFirst(getCustomFieldValue(doc, 'preferred_timings_ist'));
-  const preferredTimingsLocal = getCustomFieldValue(doc, 'preferred_timings');
+  const preferredTimingsLocal = capitalizeFirst(getCustomFieldValue(doc, 'preferred_timings'));
   const language = toTitleCase(getCustomFieldValue(doc, 'language'));
   const profession = toTitleCase(getCustomFieldValue(doc, 'profession'));
-  const extraFields = getOtherCustomFields(doc);
-
-  const concernsBase = capitalizeFirst(String(doc.concerns || doc.message || '').trim());
-  const concerns = extraFields
-    ? concernsBase
-      ? `${concernsBase} (${extraFields})`
-      : capitalizeFirst(extraFields)
-    : concernsBase;
-
-  const remarkParts = [];
-  if (profession) remarkParts.push(`Profession: ${profession}`);
-  if (preferredTimingsIST) remarkParts.push(`Preferred Timings (IST): ${preferredTimingsIST}`);
-  if (preferredTimingsLocal) remarkParts.push(`Patient's local time: ${preferredTimingsLocal}`);
-  if (doc.gender) remarkParts.push(`Gender: ${toTitleCase(doc.gender)}`);
-  if (doc.email) remarkParts.push(`Email: ${String(doc.email).trim()}`);
+  const extras = capitalizeFirst(getOtherCustomFields(doc));
+  const concerns = capitalizeFirst(String(doc.concerns || doc.message || '').trim());
 
   return {
     id: String(doc.id || doc._id || ''),
@@ -110,11 +97,14 @@ export function formatAppointmentForSheet(appointment) {
     age: String(doc.age || '').trim(),
     gender: toTitleCase(doc.gender || ''),
     countryPlace,
-    preferredTimingsIST,
     language,
+    profession,
     concerns,
     enquiryMode: 'Website',
-    remarks: remarkParts.join(' | '),
+    preferredTimingsLocal,
+    preferredTimingsIST,
+    extras,
+    remarks: '',
     status: String(doc.status || 'new').trim(),
   };
 }

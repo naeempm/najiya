@@ -363,11 +363,25 @@ export function mergeContent(prev, liveData) {
       ...DEFAULT_CONTENT.enquiryForm,
       ...(prev.enquiryForm || {}),
       ...(liveData.enquiryForm || {}),
-      customFields: Array.isArray(liveData.enquiryForm?.customFields)
-        ? liveData.enquiryForm.customFields
-        : (prev.enquiryForm?.customFields || DEFAULT_CONTENT.enquiryForm.customFields),
+      customFields: withDefaultCustomFields(
+        Array.isArray(liveData.enquiryForm?.customFields)
+          ? liveData.enquiryForm.customFields
+          : (prev.enquiryForm?.customFields || DEFAULT_CONTENT.enquiryForm.customFields)
+      ),
     },
   };
+}
+
+// Saved Admin Panel content can predate newer default fields (e.g. Profession);
+// add any missing defaults so new fields show without re-saving in the Admin Panel.
+// To hide a field, untick "Show on Enquiry Form" in the Admin Panel instead of deleting it.
+function withDefaultCustomFields(savedFields) {
+  const list = Array.isArray(savedFields) ? savedFields : [];
+  const savedIds = new Set(list.map((field) => field && field.id));
+  const missing = DEFAULT_CONTENT.enquiryForm.customFields.filter(
+    (field) => !savedIds.has(field.id)
+  );
+  return [...list, ...missing];
 }
 
 const WHATSAPP_GREETING = "Hi, I would like to enquire about Speech & Language Therapy Services";
@@ -648,7 +662,7 @@ function App({ initialPath, initialData = {} }) {
     ...DEFAULT_CONTENT.enquiryForm,
     ...(content.enquiryForm || {}),
   };
-  const activeCustomFields = (
+  const activeCustomFields = withDefaultCustomFields(
     Array.isArray(enquiryForm.customFields)
       ? enquiryForm.customFields
       : DEFAULT_CONTENT.enquiryForm.customFields
