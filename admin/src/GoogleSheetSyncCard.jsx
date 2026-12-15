@@ -3,11 +3,9 @@ import { useEffect, useState } from 'react';
 const APPS_SCRIPT_CODE = `// Optional: set a specific tab name (e.g. "December'26"), or leave '' to use the first tab automatically.
 var TARGET_SHEET_NAME = '';
 
-var STATUS_COLORS = {
-  new: '#f4cccc',       // Red: NOT CONTACTED
-  contacted: '#ffff00', // Yellow: CONTACTED, BUT APPOINTMENT NOT SCHEDULED
-  completed: '#d9ead3'  // Green: APPOINTMENT SCHEDULED
-};
+var MIN_COL_WIDTH = 110;
+var MAX_COL_WIDTH = 340;
+var SIDE_PADDING_PX = 30; // Left & right breathing space inside centered cells
 
 var STATUS_LABELS = {
   new: 'New',
@@ -44,6 +42,79 @@ function capitalizeFirst_(val) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// Enlarge the current column cleanly with left/right padding without overflowing into neighbors
+function fitColumnForValue_(sheet, colNum, value) {
+  var str = String(value || '').trim();
+  if (!str) return;
+  var lines = str.split(/\\r?\\n/);
+  var maxChars = 0;
+  for (var i = 0; i < lines.length; i++) {
+    if (lines[i].length > maxChars) maxChars = lines[i].length;
+  }
+  var desired = Math.min(
+    MAX_COL_WIDTH,
+    Math.max(MIN_COL_WIDTH, Math.round(maxChars * 7.6) + SIDE_PADDING_PX * 2)
+  );
+  if (desired > sheet.getColumnWidth(colNum)) {
+    sheet.setColumnWidth(colNum, desired);
+  }
+}
+
+// Center, wrap (no overflow), add left/right visual padding, and enlarge columns as needed
+function formatRangeUniform_(sheet, range) {
+  range.setHorizontalAlignment('center');
+  range.setVerticalAlignment('middle');
+  range.setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+  var values = range.getValues();
+  var startRow = range.getRow();
+  var startCol = range.getColumn();
+  var numRows = range.getNumRows();
+  var numCols = range.getNumColumns();
+
+  for (var r = 0; r < numRows; r++) {
+    for (var c = 0; c < numCols; c++) {
+      var val = values[r][c];
+      if (val !== '' && val !== null && val !== undefined) {
+        var cell = sheet.getRange(startRow + r, startCol + c);
+        if (typeof val === 'string') {
+          cell.setNumberFormat('"  "@"  "');
+        }
+        fitColumnForValue_(sheet, startCol + c, val);
+      }
+    }
+  }
+
+  try {
+    sheet.autoResizeRows(startRow, numRows);
+  } catch (ignore) {}
+}
+
+// Runs automatically whenever anyone manually edits or pastes into any cell in the sheet
+function onEdit(e) {
+  if (!e || !e.range) return;
+  var range = e.range;
+  var sheet = range.getSheet();
+  if (range.getRow() < 2) return;
+  formatRangeUniform_(sheet, range);
+}
+
+// Adds a menu item in Google Sheets to format all existing rows in one click
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Speech Connect')
+    .addItem('Format All Rows (Center + Wrap + Pad)', 'formatAllExistingRows')
+    .addToUi();
+}
+
+function formatAllExistingRows() {
+  var sheet = getTargetSheet_();
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return;
+  formatRangeUniform_(sheet, sheet.getRange(2, 1, lastRow - 1, lastCol));
+}
+
 // Read Row 1 headers and auto-insert "Extra's" right after "Preferred Timing (IST)" & before "STATUS" if missing
 function ensureHeadersAndMap_(sheet) {
   var lastCol = Math.max(sheet.getLastColumn(), 1);
@@ -71,7 +142,7 @@ function ensureHeadersAndMap_(sheet) {
     headerCell.setHorizontalAlignment('center');
     headerCell.setVerticalAlignment('middle');
     headerCell.setBackground('#ffffff');
-    headerCell.setWrap(true);
+    headerCell.setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
     if (timingIstCol > 0) {
       var refHeader = sheet.getRange(1, timingIstCol);
       headerCell.setFontFamily(refHeader.getFontFamily() || 'Arial');
@@ -179,13 +250,7 @@ function writeLeadRow_(sheet, colMap, rowNum, lead) {
   }
 
   rowRange.setValues([rowValues]);
-  rowRange.setHorizontalAlignment('center');
-  rowRange.setVerticalAlignment('middle');
-  rowRange.setWrap(true);
-
-  if (colMap.name && STATUS_COLORS[statusKey]) {
-    sheet.getRange(rowNum, colMap.name).setBackground(STATUS_COLORS[statusKey]);
-  }
+  formatRangeUniform_(sheet, rowRange);
 
   if (lead.id) {
     sheet.getRange(rowNum, 1).setNote('SC_ID:' + String(lead.id));
@@ -246,9 +311,6 @@ function doPost(e) {
         var statusKey = String(payload.status || 'new').toLowerCase();
         if (colMap.status) {
           sheet.getRange(rowNum, colMap.status).setValue(STATUS_LABELS[statusKey] || capitalizeFirst_(payload.status || 'New'));
-        }
-        if (colMap.name && STATUS_COLORS[statusKey]) {
-          sheet.getRange(rowNum, colMap.name).setBackground(STATUS_COLORS[statusKey]);
         }
         return jsonOut_({ ok: true, updated: true, row: rowNum });
       }

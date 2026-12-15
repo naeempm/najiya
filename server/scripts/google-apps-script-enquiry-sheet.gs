@@ -1,35 +1,24 @@
 /**
- * Speech Connect — Google Enquiry Sheet Auto-Sync Script (Header-Aware)
+ * Speech Connect — Google Enquiry Sheet Auto-Sync & Auto-Format Script
  *
- * Maps each enquiry field strictly to its own matching column header:
- *   Date                            -> Date (DD/MM/YY in IST)
- *   Name                            -> Name (Title Case, color-coded by status)
- *   Age                             -> Age
- *   Gender                          -> Gender
- *   Country/Place                   -> Country / Place
- *   Language                        -> Language
- *   Profession                      -> Profession
- *   Concern                         -> Primary concerns or goals (ONLY concern)
- *   Contact                         -> Phone / WhatsApp
- *   Email                           -> Email
- *   Enquiry mode (Website/Whatsapp) -> Website
- *   Preferred Timing for Appointment-> Patient's local preferred timing
- *   Preferred Timing (IST)          -> Preferred timing in IST
- *   Extra's                         -> Auto-created before STATUS if missing; holds ONLY extra custom fields
- *   STATUS                          -> New / Contacted / Completed
- *   REMARKS                         -> Left empty for your team's notes
- *
- * Existing rows are never modified.
+ * Features:
+ * 1. Header-aware automatic sync from website bookings & popups:
+ *    - Maps every field strictly to its own column (auto-creates "Extra's" before STATUS if missing)
+ *    - Leaves REMARKS blank for your team's notes
+ * 2. Automatic formatting for BOTH automated leads AND manual edits (via onEdit):
+ *    - Centers all data horizontally & vertically
+ *    - Adds clean left & right visual space around cell text
+ *    - Wraps text inside the cell (never overflows into adjacent columns)
+ *    - Enlarges the current column width cleanly when larger data is entered
+ * 3. Custom menu "Speech Connect -> Format All Rows" to apply the same styling anytime.
  */
 
 // Optional: set a specific tab name (e.g. "December'26"), or leave '' to use the first tab automatically.
 var TARGET_SHEET_NAME = '';
 
-var STATUS_COLORS = {
-  new: '#f4cccc',       // Red: NOT CONTACTED
-  contacted: '#ffff00', // Yellow: CONTACTED, BUT APPOINTMENT NOT SCHEDULED
-  completed: '#d9ead3'  // Green: APPOINTMENT SCHEDULED
-};
+var MIN_COL_WIDTH = 110;
+var MAX_COL_WIDTH = 340;
+var SIDE_PADDING_PX = 30; // Left & right breathing space inside centered cells
 
 var STATUS_LABELS = {
   new: 'New',
@@ -66,6 +55,81 @@ function capitalizeFirst_(val) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// Enlarge the current column cleanly with left/right padding without overflowing into neighbors
+function fitColumnForValue_(sheet, colNum, value) {
+  var str = String(value || '').trim();
+  if (!str) return;
+  var lines = str.split(/\r?\n/);
+  var maxChars = 0;
+  for (var i = 0; i < lines.length; i++) {
+    if (lines[i].length > maxChars) maxChars = lines[i].length;
+  }
+  var desired = Math.min(
+    MAX_COL_WIDTH,
+    Math.max(MIN_COL_WIDTH, Math.round(maxChars * 7.6) + SIDE_PADDING_PX * 2)
+  );
+  if (desired > sheet.getColumnWidth(colNum)) {
+    sheet.setColumnWidth(colNum, desired);
+  }
+}
+
+// Center, wrap (no overflow), add left/right visual padding, and enlarge columns as needed
+function formatRangeUniform_(sheet, range) {
+  range.setHorizontalAlignment('center');
+  range.setVerticalAlignment('middle');
+  range.setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+  var values = range.getValues();
+  var startRow = range.getRow();
+  var startCol = range.getColumn();
+  var numRows = range.getNumRows();
+  var numCols = range.getNumColumns();
+
+  for (var r = 0; r < numRows; r++) {
+    for (var c = 0; c < numCols; c++) {
+      var val = values[r][c];
+      if (val !== '' && val !== null && val !== undefined) {
+        var cell = sheet.getRange(startRow + r, startCol + c);
+        // Add subtle left & right visual padding on text cells without altering actual data
+        if (typeof val === 'string') {
+          cell.setNumberFormat('"  "@"  "');
+        }
+        fitColumnForValue_(sheet, startCol + c, val);
+      }
+    }
+  }
+
+  try {
+    sheet.autoResizeRows(startRow, numRows);
+  } catch (ignore) {}
+}
+
+// Runs automatically whenever anyone manually edits or pastes into any cell in the sheet
+function onEdit(e) {
+  if (!e || !e.range) return;
+  var range = e.range;
+  var sheet = range.getSheet();
+  // Skip header row
+  if (range.getRow() < 2) return;
+  formatRangeUniform_(sheet, range);
+}
+
+// Adds a convenient menu item in Google Sheets to format all existing rows in one click
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Speech Connect')
+    .addItem('Format All Rows (Center + Wrap + Pad)', 'formatAllExistingRows')
+    .addToUi();
+}
+
+function formatAllExistingRows() {
+  var sheet = getTargetSheet_();
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return;
+  formatRangeUniform_(sheet, sheet.getRange(2, 1, lastRow - 1, lastCol));
+}
+
 // Read Row 1 headers and auto-insert "Extra's" right after "Preferred Timing (IST)" & before "STATUS" if missing
 function ensureHeadersAndMap_(sheet) {
   var lastCol = Math.max(sheet.getLastColumn(), 1);
@@ -93,7 +157,7 @@ function ensureHeadersAndMap_(sheet) {
     headerCell.setHorizontalAlignment('center');
     headerCell.setVerticalAlignment('middle');
     headerCell.setBackground('#ffffff');
-    headerCell.setWrap(true);
+    headerCell.setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
     if (timingIstCol > 0) {
       var refHeader = sheet.getRange(1, timingIstCol);
       headerCell.setFontFamily(refHeader.getFontFamily() || 'Arial');
@@ -133,7 +197,6 @@ function ensureHeadersAndMap_(sheet) {
   return map;
 }
 
-// Find the next empty row looking only at header columns
 function getNextEmptyRow_(sheet, maxUsedCol) {
   var maxRow = Math.max(sheet.getLastRow(), 1);
   if (maxRow < 2) return 2;
@@ -155,7 +218,6 @@ function getNextEmptyRow_(sheet, maxUsedCol) {
   return lastDataOffset === -1 ? 2 : lastDataOffset + 3;
 }
 
-// Track Inquiry IDs via cell notes on Column A for duplicate protection & status sync
 function getExistingIdMap_(sheet) {
   var map = {};
   var lastRow = sheet.getLastRow();
@@ -194,7 +256,6 @@ function writeLeadRow_(sheet, colMap, rowNum, lead) {
   if (colMap.preferredTimingsIST) rowValues[colMap.preferredTimingsIST - 1] = capitalizeFirst_(lead.preferredTimingsIST || '');
   if (colMap.extras) rowValues[colMap.extras - 1] = capitalizeFirst_(lead.extras || '');
   if (colMap.status) rowValues[colMap.status - 1] = STATUS_LABELS[statusKey] || capitalizeFirst_(lead.status || 'New');
-  // REMARKS is intentionally left blank for your clinic team's own notes
 
   var rowRange = sheet.getRange(rowNum, 1, 1, totalCols);
   if (rowNum > 2 && colMap.name) {
@@ -204,13 +265,7 @@ function writeLeadRow_(sheet, colMap, rowNum, lead) {
   }
 
   rowRange.setValues([rowValues]);
-  rowRange.setHorizontalAlignment('center');
-  rowRange.setVerticalAlignment('middle');
-  rowRange.setWrap(true);
-
-  if (colMap.name && STATUS_COLORS[statusKey]) {
-    sheet.getRange(rowNum, colMap.name).setBackground(STATUS_COLORS[statusKey]);
-  }
+  formatRangeUniform_(sheet, rowRange);
 
   if (lead.id) {
     sheet.getRange(rowNum, 1).setNote('SC_ID:' + String(lead.id));
@@ -271,9 +326,6 @@ function doPost(e) {
         var statusKey = String(payload.status || 'new').toLowerCase();
         if (colMap.status) {
           sheet.getRange(rowNum, colMap.status).setValue(STATUS_LABELS[statusKey] || capitalizeFirst_(payload.status || 'New'));
-        }
-        if (colMap.name && STATUS_COLORS[statusKey]) {
-          sheet.getRange(rowNum, colMap.name).setBackground(STATUS_COLORS[statusKey]);
         }
         return jsonOut_({ ok: true, updated: true, row: rowNum });
       }
