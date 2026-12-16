@@ -4529,3 +4529,260 @@ html:has(.enquiry-dialog[open]) {
   background: var(--bg-surface);
   font-size: var(--text-sm);
 }
+
+/* Client reviews (home page, above the FAQ) */
+.reviews-section {
+  padding: var(--section-space) 0 0;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 26px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.review-stars {
+  color: #e0a526;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+}
+
+.review-stars span {
+  color: var(--border-medium);
+}
+
+.review-card blockquote {
+  margin: 0;
+  flex: 1;
+}
+
+.review-card blockquote p {
+  margin: 0;
+  color: var(--color-text-main);
+  line-height: 1.65;
+}
+
+.review-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.review-card figcaption span {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* "Affordable / Saves time / Quality care" strip on the Areas we serve page */
+.areas-value {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0 0 clamp(32px, 5vw, 56px);
+  padding: 0;
+  list-style: none;
+}
+
+.areas-value li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.areas-value strong {
+  color: var(--color-accent);
+  font-size: 1.05rem;
+}
+
+.areas-value span {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* Computers: "Areas we serve" in two columns so the footer stays short */
+@media (min-width: 1100px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr 0.9fr 1.4fr 1fr;
+  }
+
+  .footer-areas .footer-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+
+  .footer-areas .footer-links li:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* "Places we serve" list on area pages */
+.landing-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-places li {
+  padding: 6px 14px;
+  border: 1px solid var(--border-accent-soft);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  font-size: var(--text-sm);
+}
+
+.landing-section .landing-places {
+  padding-left: 0;
+  list-style: none;
+}
+
+.landing-section .landing-places li + li {
+  margin-top: 0;
+}
+
+.landing-places li:has(.landing-place-link) {
+  padding: 0;
+  border-color: var(--border-accent);
+}
+
+.landing-section .landing-places .landing-place-link {
+  display: block;
+  padding: 6px 14px;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   AREAS WE SERVE PAGE
+   ========================================================================== */
+
+.areas-value li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.areas-value li .icon-badge {
+  grid-row: span 2;
+}
+
+.areas-jump {
+  position: sticky;
+  top: 84px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto clamp(24px, 4vw, 40px);
+  padding: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+}
+
+.areas-jump a {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.areas-jump a:hover {
+  background: var(--hover-wash);
+  color: var(--color-accent);
+}
+
+.areas-region {
+  scroll-margin-top: 150px;
+}
+
+.areas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.area-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 26px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.area-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.area-card h3 a:hover {
+  color: var(--color-accent);
+}
+
+.area-card > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.area-card .area-card-places {
+  color: var(--color-text-main);
+}
+
+.area-card-cities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.area-card .blog-card-more {
+  margin-top: auto;
+}
+
+.areas-faq {
+  margin-top: var(--section-space);
+}
+
+@media (max-width: 860px) {
+  .areas-jump {
+    position: static;
+    border-radius: var(--radius-md);
+  }
+}

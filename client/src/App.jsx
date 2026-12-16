@@ -44,7 +44,7 @@ export const DEFAULT_CONTENT = {
     linkedIn: "https://www.linkedin.com/in/najiya-p-m-69b349322",
     linkedInName: "NAJIYA P M",
     bioParagraphs: [
-      "Najiya P M is a certified Speech-Language Pathologist holding a Master of Science (M.Sc.) in Speech-Language Pathology and specialized certification in Oral Placement Therapy (OPT). Registered under the Rehabilitation Council of India (CRR No: A84512), she brings extensive clinical expertise and an empathetic, patient-centered approach.",
+      "Najiya P M is a certified Speech-Language Pathologist holding a Master of Science (M.Sc.) in Speech-Language Pathology and specialized certification in Oral Placement Therapy (OPT). Registered under the Rehabilitation Council of India, she brings extensive clinical expertise and an empathetic, patient-centered approach.",
       "Recognizing the profound impact of timely communication therapy, she established Speech Connect to make premium, evidence-based speech and language therapy accessible to families and individuals anywhere in the world through secure online telepractice.",
       "Her therapy protocols integrate evidence-based clinical practices with practical, engaging home-stimulation plans. Whether helping a toddler find their first words, assisting a school-aged child with stuttering or clarity, or guiding an adult through post-stroke communication recovery, each treatment plan is customized to the person’s unique needs.",
     ],
@@ -178,6 +178,8 @@ export const DEFAULT_CONTENT = {
     "Early Intervention (1-5 yrs)",
   ],
   availabilityText: "Monday – Saturday • Flexible Timings",
+  // Real client reviews, added in the admin panel with the client's consent
+  testimonials: [],
   enquiryForm: {
     concernLabel: "Primary concerns or goals",
     concernHint: "Tap the topics that apply, or describe in your own words",
@@ -409,6 +411,12 @@ function emailLinkProps(email) {
 // Content saved in the admin panel can still hold the practice's previous
 // address, which would override the new one in the defaults
 const PREVIOUS_EMAIL = "speechconnect.in@gmail.com";
+
+// The CRR registration number is no longer shown anywhere; this also
+// strips it from bio text saved in the admin panel before this change
+function withoutCrr(text = "") {
+  return text.replace(/\s*\(?CRR\s*No[:.]?\s*[A-Z0-9]+\)?/gi, "");
+}
 
 function currentPath() {
   return typeof window === "undefined" ? "/" : window.location.pathname;
@@ -656,6 +664,9 @@ function App({ initialPath, initialData = {} }) {
     content.concernSuggestions && content.concernSuggestions.length
       ? content.concernSuggestions
       : DEFAULT_CONTENT.concernSuggestions;
+  const publishedTestimonials = (Array.isArray(content.testimonials) ? content.testimonials : []).filter(
+    (review) => review && review.consent && review.published !== false && review.name?.trim() && review.text?.trim()
+  );
   const availabilityText =
     content.availabilityText || DEFAULT_CONTENT.availabilityText;
   const enquiryForm = {
@@ -1274,7 +1285,7 @@ function App({ initialPath, initialData = {} }) {
             </section>
             <WaveDivider flip />
 
-            {/* Meet the therapist */}
+            {/* Founder */}
             <section className="meet-section" aria-labelledby="meet-title">
               <div className="section-wrap meet-grid">
                 <div className="meet-visual reveal">
@@ -1293,7 +1304,7 @@ function App({ initialPath, initialData = {} }) {
                   </div>
                 </div>
                 <div className="meet-body">
-                  <span className="eyebrow reveal">Meet your therapist</span>
+                  <span className="eyebrow reveal">Founder</span>
                   <h2 className="section-title reveal" id="meet-title">
                     Hello, I'm <em>{therapist.name}</em>
                   </h2>
@@ -1308,7 +1319,7 @@ function App({ initialPath, initialData = {} }) {
                     </li>
                     <li className="chip">
                       <Icon name="award" size={18} />
-                      {therapist.crr}
+                      RCI registered
                     </li>
                   </ul>
                   <div className="action-row reveal">
@@ -1402,6 +1413,45 @@ function App({ initialPath, initialData = {} }) {
                 </div>
               </div>
             </section>
+
+            {/* Client reviews: real ones only, published from the admin panel */}
+            {publishedTestimonials.length > 0 && (
+              <section className="reviews-section" aria-labelledby="reviews-title">
+                <div className="section-wrap">
+                  <div className="section-head centered reveal">
+                    <span className="eyebrow">Client reviews</span>
+                    <h2 className="section-title" id="reviews-title">
+                      What families <em>say</em>
+                    </h2>
+                    <p className="lead">
+                      Parents and adults from around the world share their experience of online
+                      speech therapy with Speech Connect.
+                    </p>
+                  </div>
+                  <div className="reviews-grid">
+                    {publishedTestimonials.map((review, index) => (
+                      <figure className="review-card reveal" key={`${review.name}-${index}`}>
+                        {Number(review.rating) > 0 && (
+                          <div className="review-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
+                            {"★".repeat(Math.min(5, Number(review.rating)))}
+                            <span aria-hidden="true">{"★".repeat(5 - Math.min(5, Number(review.rating)))}</span>
+                          </div>
+                        )}
+                        <blockquote>
+                          <p>{review.text}</p>
+                        </blockquote>
+                        <figcaption>
+                          <strong>{review.name}</strong>
+                          <span>
+                            {[review.relation, review.location].filter(Boolean).join(" · ")}
+                          </span>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* FAQ */}
             <section className="faq-section" aria-labelledby="faq-title">
@@ -1498,13 +1548,13 @@ function App({ initialPath, initialData = {} }) {
                   </span>
                   <span>
                     <strong>{therapist.council || "RCI Certified"}</strong>
-                    <small>{therapist.crr}</small>
+                    <small>Registered speech-language pathologist</small>
                   </span>
                 </div>
               </div>
 
               <div className="about-bio-column">
-                <span className="eyebrow reveal">About the specialist</span>
+                <span className="eyebrow reveal">Founder</span>
                 <h1 className="bio-title reveal">{therapist.name}</h1>
                 <p className="bio-subtitle reveal">{therapist.role}</p>
 
@@ -1515,13 +1565,13 @@ function App({ initialPath, initialData = {} }) {
                   </li>
                   <li className="chip">
                     <Icon name="award" size={18} />
-                    {therapist.crr}
+                    RCI registered
                   </li>
                 </ul>
 
                 <div className="bio-prose reveal">
                   {(therapist.bioParagraphs || []).map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
+                    <p key={index}>{withoutCrr(paragraph)}</p>
                   ))}
                 </div>
 
@@ -2125,7 +2175,7 @@ function App({ initialPath, initialData = {} }) {
           />
         )}
         {activeView === "notFound" && <NotFound linkTo={linkTo} />}
-        {activeView === "areas" && <AreasPage linkTo={linkTo} />}
+        {activeView === "areas" && <AreasPage linkTo={linkTo} whatsappLink={whatsappLink} />}
 
         {activeView === "privacy" && <PrivacyPolicy therapist={therapist} />}
         {activeView === "terms" && <TermsAndConditions therapist={therapist} />}
@@ -2167,7 +2217,7 @@ function App({ initialPath, initialData = {} }) {
             </ul>
           </nav>
 
-          <nav className="footer-col" aria-label="Areas we serve">
+          <nav className="footer-col footer-areas" aria-label="Areas we serve">
             <h2 className="footer-heading">Areas we serve</h2>
             <ul className="footer-links">
               {LANDING_PAGES.filter((page) => FOOTER_AREA_IDS.includes(page.id)).map((page) => (
