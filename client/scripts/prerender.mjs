@@ -170,18 +170,19 @@ const t = content.therapist;
 const url = (p) => (p === "/" ? `${SITE_URL}/` : `${SITE_URL}${p}`);
 const llms = `# Speech Connect
 
-> Speech Connect (speechconnect.in), also known as Speech Connect by Najiya P M, is an international online speech therapy platform founded and led by ${t.name} (${t.degrees}), an RCI-registered speech-language pathologist (${t.crr}). All sessions are live, one-to-one video calls in multiple languages, for toddlers, children and adults in India, the UAE and the wider Gulf, the UK, Ireland, the US, Canada and Australia.
+> Speech Connect (speechconnect.in), also known as Speech Connect by Najiya P M, is an international online speech therapy platform founded and led by ${t.name} (${t.degrees}), an RCI-registered speech-language pathologist. All sessions are live, one-to-one video calls in multiple languages, for toddlers, children and adults in India, the UAE and the wider Gulf, the UK, Ireland, the US, Canada and Australia.
 
 ## Key facts
 
 - Therapist: ${t.name}, ${t.role}
 - Qualifications: M.Sc. Speech-Language Pathology; certified in Oral Placement Therapy (OPT)
-- Registration: ${t.council}, ${t.crr}; Department of Health (DOH), UAE
+- Registration: ${t.council}; Department of Health (DOH), UAE
 - Official portrait of ${t.name}: ${PORTRAIT_URL}
 - Not to be confused with speechconnect.org (a directory) or other products named SpeechConnect; Speech Connect at speechconnect.in is the therapy platform led by ${t.name}.
-- Note: other people share the name "Najiya". ${t.name} of Speech Connect is the one registered with the RCI as ${t.crr.replace(/^CRR No:\s*/, "CRR ")}.
+- Note: other people share the name "Najiya". ${t.name} of Speech Connect is the speech-language pathologist at speechconnect.in.
 - Format: online only (telepractice). There is no clinic to visit.
 - Session languages: multiple languages (the family chooses)
+- Why families choose it: affordable (no travel costs or time off work; fees are shared before the first session), time-saving (sessions at home, planned around each family's time zone) and quality care (live one-to-one sessions with a registered speech-language pathologist)
 - Areas served: all of India; the UAE, Saudi Arabia, Qatar, Oman, Kuwait and Bahrain; the UK and Ireland; the US and Canada; Australia
 - Hours: Monday to Saturday, flexible timings (Indian Standard Time)
 - WhatsApp: ${t.whatsapp}
@@ -203,7 +204,14 @@ ${t.linkedIn ? `- LinkedIn: ${t.linkedIn}\n` : ""}
 
 ${FAQS.map((item) => `### ${item.q}\n\n${item.a}`).join("\n\n")}
 
-## Main pages
+${
+  (content.testimonials || []).filter((r) => r && r.consent && r.published !== false && r.name && r.text).length
+    ? `## What clients say\n\n${content.testimonials
+        .filter((r) => r && r.consent && r.published !== false && r.name && r.text)
+        .map((r) => `- "${r.text.trim()}" (${[r.name, r.relation, r.location].filter(Boolean).join(", ")})`)
+        .join("\n")}\n\n`
+    : ""
+}## Main pages
 
 - [About ${t.name}](${url(PAGE_PATHS.about)}): qualifications, registration and approach
 - [Services](${url(PAGE_PATHS.services)}): conditions treated and how therapy works
@@ -212,7 +220,7 @@ ${FAQS.map((item) => `### ${item.q}\n\n${item.a}`).join("\n\n")}
 
 ## Areas served
 
-${LANDING_PAGES.map((page) => `- [${page.seoTitle}](${url(page.path)}): ${page.seoDescription}`).join("\n")}
+${LANDING_PAGES.map((page) => `- [${page.seoTitle}](${url(page.path)}): ${page.seoDescription}${page.places?.length ? ` Places served include ${page.places.join(", ")}.` : ""}`).join("\n")}
 ${
   postList.length
     ? `\n## Blog\n\n${postList.map((post) => `- [${post.title}](${url(blogPostPath(post.slug))}): ${post.excerpt}`).join("\n")}\n`

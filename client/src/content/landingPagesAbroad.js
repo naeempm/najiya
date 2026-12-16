@@ -8,7 +8,7 @@ const country = (name) => ({ "@type": "Country", name });
 const city = (name) => ({ "@type": "City", name });
 
 const REGISTRATION =
-  "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India (CRR No: A84512) and the Department of Health (DOH), UAE. She works with every family directly, from the first consultation onwards.";
+  "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India and the Department of Health (DOH), UAE. She works with every family directly, from the first consultation onwards.";
 
 // Well-known Dubai neighbourhoods, grouped by part of the city. They stay on
 // one Dubai page: a near-identical page per neighbourhood would count as
@@ -24,6 +24,7 @@ const DUBAI_PLACES = DUBAI_AREAS.flatMap(([, places]) => places);
 export const ABROAD_PAGES = [
   {
     id: "dubai",
+    parent: "uae",
     region: "Middle East",
     path: "/online-speech-therapy-dubai",
     navLabel: "Dubai",

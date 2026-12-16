@@ -203,7 +203,7 @@ function buildClientEmailHtml(appointment) {
       <div class="signature-block">
         <div class="sig-name">Najiya P M</div>
         <div class="sig-creds">M.Sc. SLP, OPT • Founder & Lead Speech-Language Pathologist</div>
-        <div>Rehabilitation Council of India Registration: <strong>CRR No: A84512</strong></div>
+        <div>Registered with the Rehabilitation Council of India (RCI)</div>
         <div style="margin-top: 8px;">
           📞 Call: <a href="tel:+918281753253" style="color: #235e52; text-decoration: none;">+91 8281753253</a> | 
           💬 WhatsApp: <a href="https://wa.me/919349412153" style="color: #235e52; text-decoration: none;">+91 9349412153</a>

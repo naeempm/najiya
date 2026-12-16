@@ -2,6 +2,8 @@
 // change (applySeo) and at build time by the prerender script (renderSeoHead),
 // so crawlers and visitors always see the same metadata.
 import { FAQS } from "./content/faqs.js";
+import { LANDING_PAGES } from "./content/landingPages.js";
+import { AREA_FAQS } from "./content/areaFaqs.js";
 import { PAGE_PATHS, PORTRAIT_PATH, SITE_NAME, SITE_URL, blogPostPath } from "./site.js";
 
 // Najiya's real portrait, hosted on our own domain under a descriptive name
@@ -92,7 +94,7 @@ const STATIC_PAGES = {
   areas: {
     title: "Areas We Serve | Online Speech Therapy | Speech Connect",
     description:
-      "Online speech therapy in multiple languages for families in India, the UAE, the Gulf, the UK, Ireland, the US, Canada and Australia.",
+      "Affordable, time-saving online speech therapy in multiple languages for families in India, the Gulf, the UK, Ireland, the US, Canada and Australia.",
     crumb: "Areas we serve",
   },
   privacy: {
@@ -159,7 +161,7 @@ function personEntity(therapist) {
       height: PORTRAIT_SIZE,
       caption: portraitAlt(therapist),
     },
-    description: `${therapist.name} is an RCI-registered speech-language pathologist (${therapist.crr}) and the founder of Speech Connect, an international online speech therapy platform. She offers online speech therapy in multiple languages for children and adults in India, the UAE and the UK.`,
+    description: `${therapist.name} is an RCI-registered speech-language pathologist and the founder of Speech Connect, an international online speech therapy platform. She offers online speech therapy in multiple languages for children and adults in India, the UAE and the UK.`,
     knowsLanguage: ["English", "Malayalam"],
     worksFor: { "@id": CLINIC_ID },
     knowsAbout: SERVICES,
@@ -172,7 +174,7 @@ function personEntity(therapist) {
       {
         "@type": "EducationalOccupationalCredential",
         credentialCategory: "Professional registration",
-        name: `Rehabilitation Council of India, ${therapist.crr}`,
+        name: "Rehabilitation Council of India (RCI)",
         recognizedBy: { "@type": "Organization", name: "Rehabilitation Council of India" },
       },
       {
@@ -243,7 +245,11 @@ export function buildSeo(route, { therapist, post } = {}) {
         clinicEntity(therapist, page.areaServed),
         personEntity(therapist),
         { "@type": "WebPage", "@id": url, url, name: page.seoTitle, about: { "@id": CLINIC_ID } },
-        breadcrumbEntity([HOME_CRUMB, { name: page.heading.join(" "), path: route.path }]),
+        breadcrumbEntity([
+          HOME_CRUMB,
+          ...LANDING_PAGES.filter((item) => item.id === page.parent).map((item) => ({ name: item.heading.join(" "), path: item.path })),
+          { name: page.heading.join(" "), path: route.path },
+        ]),
         faqEntity(page.faqs, url)
       ),
     };
@@ -320,6 +326,7 @@ export function buildSeo(route, { therapist, post } = {}) {
           breadcrumbEntity([HOME_CRUMB, { name: page.crumb, path: route.path }]),
         ];
   if (route.view === "about") nodes.push(personEntity(therapist));
+  if (route.view === "areas") nodes.push(faqEntity(AREA_FAQS, url));
 
   return {
     title: page.title,

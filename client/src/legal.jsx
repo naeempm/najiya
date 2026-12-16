@@ -39,8 +39,7 @@ export function PrivacyPolicy({ therapist }) {
         <p>
           Speech Connect is an online speech and language telepractice led by{" "}
           {therapist.name || "Najiya P M"} ({therapist.degrees || "M.Sc. SLP, OPT"}),
-          registered with the {therapist.council || "Rehabilitation Council of India (RCI)"}{" "}
-          ({therapist.crr || "CRR No: A84512"}). In this policy, "we", "us" and "our"
+          registered with the {therapist.council || "Rehabilitation Council of India (RCI)"}. In this policy, "we", "us" and "our"
           refer to Speech Connect.
         </p>
       </LegalSection>

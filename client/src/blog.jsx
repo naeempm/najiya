@@ -196,7 +196,7 @@ export function BlogPost({ post, failed, posts, therapist, linkTo, whatsappLink 
           <div>
             <strong>{therapist.name}</strong>
             <span>
-              {therapist.degrees} · {therapist.council} ({therapist.crr})
+              {therapist.degrees} · {therapist.council}
             </span>
             <p>
               Founder of Speech Connect, an international online speech therapy platform

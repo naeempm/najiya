@@ -1,10 +1,12 @@
 import React from "react";
 import { Blob, Icon } from "./ui.jsx";
 import { LANDING_PAGES } from "./content/landingPages.js";
+import { CITY_LINKS } from "./content/landingPagesCities.js";
 import { PAGE_PATHS, blogPostPath } from "./site.js";
 
 export default function LandingPage({ page, therapist, posts, linkTo, whatsappLink }) {
   const otherAreas = LANDING_PAGES.filter((item) => item.id !== page.id);
+  const parentPage = page.parent && LANDING_PAGES.find((item) => item.id === page.parent);
   // Only link to posts that are actually published
   const related = (posts || []).filter((post) => page.relatedPosts.includes(post.slug));
   const [headingStart, headingEnd] = page.heading;
@@ -15,6 +17,12 @@ export default function LandingPage({ page, therapist, posts, linkTo, whatsappLi
         <nav className="breadcrumbs reveal" aria-label="Breadcrumb">
           <a {...linkTo("/")}>Home</a>
           <span aria-hidden="true">/</span>
+          {parentPage && (
+            <>
+              <a {...linkTo(parentPage.path)}>{parentPage.navLabel}</a>
+              <span aria-hidden="true">/</span>
+            </>
+          )}
           <span aria-current="page">{page.navLabel}</span>
         </nav>
 
@@ -47,6 +55,21 @@ export default function LandingPage({ page, therapist, posts, linkTo, whatsappLi
                 {section.paragraphs.map((text) => (
                   <p key={text.slice(0, 40)}>{text}</p>
                 ))}
+                {section.places && (
+                  <ul className="landing-places">
+                    {section.places.map((place) =>
+                      CITY_LINKS[place] && CITY_LINKS[place] !== page.path ? (
+                        <li key={place}>
+                          <a className="landing-place-link" {...linkTo(CITY_LINKS[place])}>
+                            {place}
+                          </a>
+                        </li>
+                      ) : (
+                        <li key={place}>{place}</li>
+                      )
+                    )}
+                  </ul>
+                )}
                 {section.points && (
                   <ul>
                     {section.points.map((point) => (
@@ -87,9 +110,6 @@ export default function LandingPage({ page, therapist, posts, linkTo, whatsappLi
               <ul className="landing-card-facts">
                 <li>
                   <Icon name="check" size={16} /> {therapist.council}
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> {therapist.crr}
                 </li>
                 <li>
                   <Icon name="video" size={16} /> Live online sessions in multiple languages

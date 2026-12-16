@@ -4,6 +4,8 @@
 // are confirmed). Don't name any other specific language until it's confirmed.
 
 import { ABROAD_PAGES } from "./landingPagesAbroad.js";
+import { withAreaValue } from "./areaValue.js";
+import { CITY_PAGES } from "./landingPagesCities.js";
 
 const KERALA = { "@type": "State", name: "Kerala" };
 const INDIA = { "@type": "Country", name: "India" };
@@ -66,7 +68,7 @@ const HOME_PAGES = [
       {
         heading: "About your therapist",
         paragraphs: [
-          "Najiya P M is a Speech-Language Pathologist with an M.Sc. in Speech-Language Pathology and certification in Oral Placement Therapy. She is registered with the Rehabilitation Council of India (CRR No: A84512) and founded Speech Connect to make evidence-based therapy reachable for families wherever they live.",
+          "Najiya P M is a Speech-Language Pathologist with an M.Sc. in Speech-Language Pathology and certification in Oral Placement Therapy. She is registered with the Rehabilitation Council of India and founded Speech Connect to make evidence-based therapy reachable for families wherever they live.",
         ],
       },
     ],
@@ -159,7 +161,7 @@ const HOME_PAGES = [
       {
         heading: "Your therapist",
         paragraphs: [
-          "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India (CRR No: A84512) and the Department of Health (DOH), UAE. She works with every family directly, from the first consultation to the last session.",
+          "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India and the Department of Health (DOH), UAE. She works with every family directly, from the first consultation to the last session.",
         ],
       },
     ],
@@ -253,7 +255,7 @@ const HOME_PAGES = [
       {
         heading: "Your therapist",
         paragraphs: [
-          "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India (CRR No: A84512). She provides therapy online from India and works with each family directly.",
+          "Najiya P M holds an M.Sc. in Speech-Language Pathology, is certified in Oral Placement Therapy (OPT) and is registered with the Rehabilitation Council of India. She provides therapy online from India and works with each family directly.",
         ],
       },
     ],
@@ -304,7 +306,7 @@ const HOME_PAGES = [
         heading: "Choosing a speech therapist when you can choose anyone",
         paragraphs: [
           "Once therapy moves online, your options are no longer limited to whoever practises within driving distance. That is a real advantage, but it also means you need a way to judge who you are working with. In India, the first thing to check is registration with the Rehabilitation Council of India (RCI). Speech-language pathologists must be registered with the RCI to practise, and you can ask any therapist for their Central Rehabilitation Register (CRR) number.",
-          "Najiya P M is registered with the RCI (CRR No: A84512), holds an M.Sc. in Speech-Language Pathology and is certified in Oral Placement Therapy. She leads every assessment and therapy session at Speech Connect herself.",
+          "Najiya P M is registered with the RCI, holds an M.Sc. in Speech-Language Pathology and is certified in Oral Placement Therapy. She leads every assessment and therapy session at Speech Connect herself.",
         ],
       },
       {
@@ -355,7 +357,7 @@ const HOME_PAGES = [
       },
       {
         q: "How do I check that a speech therapist is qualified in India?",
-        a: "Ask for their Rehabilitation Council of India (RCI) registration, shown as a CRR number. Najiya P M's registration is CRR No: A84512.",
+        a: "Ask for their Rehabilitation Council of India (RCI) registration. Najiya P M is registered with the RCI.",
       },
       {
         q: "What language are sessions in?",
@@ -375,9 +377,23 @@ const HOME_PAGES = [
 
 // Display order: the footer shows FOOTER_AREA_IDS, then "View more" links to
 // /areas-we-serve, which lists every page grouped by AREA_REGIONS.
-const ORDER = ["kerala", "india", "uae", "dubai", "uk", "us", "saudi-arabia", "qatar", "oman", "kuwait", "bahrain", "canada", "australia", "ireland"];
-const ALL_PAGES = [...HOME_PAGES, ...ABROAD_PAGES];
+const ORDER = ["kerala", "india", "uae", "dubai", "abu-dhabi", "uk", "london", "us", "saudi-arabia", "qatar", "oman", "kuwait", "bahrain", "canada", "toronto", "australia", "melbourne", "ireland"];
+// City pages list their own neighbourhoods just before the last section
+const withCityPlaces = (page) => {
+  if (!page.parent || !page.places) return page;
+  const sections = [...page.sections];
+  sections.splice(sections.length - 1, 0, {
+    heading: `Areas of ${page.navLabel} we serve`,
+    paragraphs: [
+      `Sessions are online, so families everywhere in and around ${page.navLabel} get the same affordable, time-saving therapy, including in:`,
+    ],
+    places: page.places,
+  });
+  return { ...page, sections };
+};
 
-export const LANDING_PAGES = ORDER.map((id) => ALL_PAGES.find((page) => page.id === id));
-export const FOOTER_AREA_IDS = ["kerala", "india", "uae", "uk", "us"];
+const ALL_PAGES = [...HOME_PAGES, ...ABROAD_PAGES, ...CITY_PAGES.map(withCityPlaces)];
+
+export const LANDING_PAGES = ORDER.map((id) => withAreaValue(ALL_PAGES.find((page) => page.id === id)));
+export const FOOTER_AREA_IDS = ["kerala", "india", "uae", "uk", "us", "australia", "canada", "saudi-arabia", "qatar"];
 export const AREA_REGIONS = ["India", "Middle East", "Europe", "North America", "Asia-Pacific"];

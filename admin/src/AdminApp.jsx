@@ -29,7 +29,7 @@ const DEFAULT_CONTENT = {
     linkedIn: 'https://www.linkedin.com/in/najiya-p-m-69b349322',
     linkedInName: 'NAJIYA P M',
     bioParagraphs: [
-      'Najiya P M is a certified Speech-Language Pathologist holding a Master of Science (M.Sc.) in Speech-Language Pathology and specialized certification in Oral Placement Therapy (OPT). Registered under the Rehabilitation Council of India (CRR No: A84512), she brings extensive clinical expertise and an empathetic, patient-centered approach.',
+      'Najiya P M is a certified Speech-Language Pathologist holding a Master of Science (M.Sc.) in Speech-Language Pathology and specialized certification in Oral Placement Therapy (OPT). Registered under the Rehabilitation Council of India, she brings extensive clinical expertise and an empathetic, patient-centered approach.',
       'Recognizing the profound impact of timely communication therapy, she established Speech Connect to make premium, evidence-based speech and language therapy accessible to families and individuals anywhere in the world through secure online telepractice.',
       'Her therapy protocols integrate evidence-based clinical practices with practical, engaging home-stimulation plans. Whether helping a toddler find their first words, assisting a school-aged child with stuttering or clarity, or guiding an adult through post-stroke communication recovery, each treatment plan is customized to the person’s unique needs.',
     ],
@@ -163,6 +163,7 @@ const DEFAULT_CONTENT = {
     'Early Intervention (1-5 yrs)',
   ],
   availabilityText: 'Monday – Saturday • Flexible Timings',
+  testimonials: [],
   enquiryForm: {
     concernLabel: 'Primary concerns or goals',
     concernHint: 'Tap the topics that apply, or describe in your own words',
@@ -369,6 +370,7 @@ function AdminApp() {
           specializations: Array.isArray(data.specializations) && data.specializations.length ? data.specializations : DEFAULT_CONTENT.specializations,
           concernSuggestions: Array.isArray(data.concernSuggestions) && data.concernSuggestions.length ? data.concernSuggestions : DEFAULT_CONTENT.concernSuggestions,
           availabilityText: data.availabilityText || DEFAULT_CONTENT.availabilityText,
+          testimonials: Array.isArray(data.testimonials) ? data.testimonials : [],
           enquiryForm: {
             ...DEFAULT_CONTENT.enquiryForm,
             ...(data.enquiryForm || {}),
@@ -805,6 +807,33 @@ function AdminApp() {
       const highlights = [...(prev.highlights || [])];
       highlights.splice(index, 1);
       return { ...prev, highlights };
+    });
+  }
+
+  // Client reviews (real ones only; shown on the website once consent is ticked)
+  function updateTestimonial(index, field, value) {
+    setDraftContent((prev) => {
+      const testimonials = [...(prev.testimonials || [])];
+      testimonials[index] = { ...testimonials[index], [field]: value };
+      return { ...prev, testimonials };
+    });
+  }
+
+  function addTestimonial() {
+    setDraftContent((prev) => ({
+      ...prev,
+      testimonials: [
+        ...(prev.testimonials || []),
+        { name: '', relation: '', location: '', text: '', rating: 5, consent: false, published: true },
+      ],
+    }));
+  }
+
+  function removeTestimonial(index) {
+    setDraftContent((prev) => {
+      const testimonials = [...(prev.testimonials || [])];
+      testimonials.splice(index, 1);
+      return { ...prev, testimonials };
     });
   }
 
@@ -1365,6 +1394,7 @@ function AdminApp() {
                 <option value="highlights">✨ Highlights ({draftContent.highlights?.length || 0})</option>
                 <option value="tags">🏷️ Clinical Tags</option>
                 <option value="enquiryForm">📋 Enquiry Form ({draftContent.enquiryForm?.customFields?.length || 0})</option>
+                <option value="reviews">⭐ Client Reviews ({draftContent.testimonials?.length || 0})</option>
                 <option value="availability">🕒 Availability</option>
               </select>
             </div>
@@ -1412,6 +1442,13 @@ function AdminApp() {
                 onClick={() => setContentSection('enquiryForm')}
               >
                 Enquiry Form ({draftContent.enquiryForm?.customFields?.length || 0})
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${contentSection === 'reviews' ? 'active' : ''}`}
+                onClick={() => setContentSection('reviews')}
+              >
+                Client Reviews ({draftContent.testimonials?.length || 0})
               </button>
               <button
                 type="button"
@@ -1928,6 +1965,117 @@ function AdminApp() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: CLIENT REVIEWS */}
+            {contentSection === 'reviews' && (
+              <div className="tab-pane">
+                <div className="pane-header">
+                  <div>
+                    <h2>Client Reviews</h2>
+                    <p>
+                      Shown on the home page above the FAQ, once at least one review is ready. Add only
+                      real reviews, with the client's written permission. No children's full names or photos.
+                    </p>
+                  </div>
+                  <button type="button" className="min-btn primary sm" onClick={addTestimonial}>
+                    + Add Review
+                  </button>
+                </div>
+
+                {!(draftContent.testimonials || []).length && (
+                  <div className="min-card">
+                    <p>No reviews yet. The section stays hidden on the website until you add one.</p>
+                  </div>
+                )}
+
+                <div className="highlights-admin-grid">
+                  {(draftContent.testimonials || []).map((review, idx) => {
+                    const live = review.consent && review.published !== false && review.name?.trim() && review.text?.trim();
+                    return (
+                      <div className="highlight-admin-card" key={idx}>
+                        <div className="highlight-card-head">
+                          <span className={`pill-status ${live ? 'ok' : 'draft'}`}>{live ? 'On website' : 'Not shown'}</span>
+                          <button
+                            type="button"
+                            className="icon-btn-danger sm"
+                            onClick={() => removeTestimonial(idx)}
+                            title="Delete review"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <div className="input-group">
+                          <label>Review</label>
+                          <textarea
+                            rows="4"
+                            value={review.text || ''}
+                            onChange={(e) => updateTestimonial(idx, 'text', e.target.value)}
+                            placeholder="The client's own words"
+                          />
+                        </div>
+                        <div className="grid-row-two">
+                          <div className="input-group">
+                            <label>Name shown</label>
+                            <input
+                              type="text"
+                              value={review.name || ''}
+                              onChange={(e) => updateTestimonial(idx, 'name', e.target.value)}
+                              placeholder="e.g. Anjali R."
+                            />
+                          </div>
+                          <div className="input-group">
+                            <label>Place</label>
+                            <input
+                              type="text"
+                              value={review.location || ''}
+                              onChange={(e) => updateTestimonial(idx, 'location', e.target.value)}
+                              placeholder="e.g. Dubai, UAE"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid-row-two">
+                          <div className="input-group">
+                            <label>Who they are</label>
+                            <input
+                              type="text"
+                              value={review.relation || ''}
+                              onChange={(e) => updateTestimonial(idx, 'relation', e.target.value)}
+                              placeholder="e.g. Parent of a 4-year-old"
+                            />
+                          </div>
+                          <div className="input-group">
+                            <label>Stars</label>
+                            <select
+                              value={review.rating ?? 5}
+                              onChange={(e) => updateTestimonial(idx, 'rating', Number(e.target.value))}
+                            >
+                              <option value={0}>No stars</option>
+                              {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} stars</option>)}
+                            </select>
+                          </div>
+                        </div>
+                        <label className="blog-admin-check">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(review.consent)}
+                            onChange={(e) => updateTestimonial(idx, 'consent', e.target.checked)}
+                          />
+                          <span>This is a real review and I have the client's written permission to publish it</span>
+                        </label>
+                        <label className="blog-admin-check">
+                          <input
+                            type="checkbox"
+                            checked={review.published !== false}
+                            onChange={(e) => updateTestimonial(idx, 'published', e.target.checked)}
+                          />
+                          <span>Show on website</span>
+                        </label>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
