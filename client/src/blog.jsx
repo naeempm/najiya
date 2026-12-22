@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "./ui.jsx";
 import { Markdown, readingMinutes } from "./markdown.jsx";
+import AreaLinks from "./AreaLinks.jsx";
 import { PAGE_PATHS, PORTRAIT_PATH, PORTRAIT_SRCSET, blogPostPath, cdnImage } from "./site.js";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
@@ -173,6 +174,8 @@ export function BlogPost({ post, failed, posts, therapist, linkTo, whatsappLink 
         <div className="prose">
           <Markdown source={post.content} linkTo={linkTo} />
         </div>
+
+        <AreaLinks linkTo={linkTo} compact />
 
         <aside className="blog-note">
           <p>

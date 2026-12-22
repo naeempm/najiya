@@ -7,6 +7,7 @@ import { FOOTER_AREA_IDS, LANDING_PAGES } from "./content/landingPages.js";
 import { applySeo, buildSeo } from "./seo.js";
 import LandingPage from "./LandingPage.jsx";
 import AreasPage from "./AreasPage.jsx";
+import AreaLinks from "./AreaLinks.jsx";
 import EnquiryPopup from "./EnquiryPopup.jsx";
 import { BlogIndex, BlogPost, NotFound } from "./blog.jsx";
 
@@ -1414,6 +1415,8 @@ function App({ initialPath, initialData = {} }) {
               </div>
             </section>
 
+            <AreaLinks linkTo={linkTo} />
+
             {/* Client reviews: real ones only, published from the admin panel */}
             {publishedTestimonials.length > 0 && (
               <section className="reviews-section" aria-labelledby="reviews-title">
@@ -1710,6 +1713,7 @@ function App({ initialPath, initialData = {} }) {
                 </div>
               </div>
             </div>
+            <AreaLinks linkTo={linkTo} />
           </section>
         )}
 
