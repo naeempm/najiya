@@ -4786,3 +4786,61 @@ html:has(.enquiry-dialog[open]) {
     border-radius: var(--radius-md);
   }
 }
+
+/* Links to every area page (home, Services, blog posts) */
+.area-links {
+  padding-top: var(--section-space);
+}
+
+.area-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 24px 32px;
+}
+
+.area-links-region h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--color-text-main);
+}
+
+.area-links-region ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.area-links-region a {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.area-links-region a:hover,
+.area-links-more a {
+  color: var(--color-accent);
+}
+
+.area-links-more {
+  margin: 24px 0 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.area-links-compact {
+  margin: 40px 0 0;
+  padding: 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.area-links-heading {
+  margin: 0 0 18px;
+  font-size: 1.25rem;
+}
+
+.area-links-compact .area-links-more {
+  text-align: left;
+}
