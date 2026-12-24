@@ -17,6 +17,7 @@ const ssrEntry = path.join(root, "dist-ssr", "entry-server.js");
 
 const {
   FAQS,
+  REVIEWS,
   LANDING_PAGES,
   PORTRAIT_URL,
   PAGE_PATHS,
@@ -205,11 +206,8 @@ ${t.linkedIn ? `- LinkedIn: ${t.linkedIn}\n` : ""}
 ${FAQS.map((item) => `### ${item.q}\n\n${item.a}`).join("\n\n")}
 
 ${
-  (content.testimonials || []).filter((r) => r && r.consent && r.published !== false && r.name && r.text).length
-    ? `## What clients say\n\n${content.testimonials
-        .filter((r) => r && r.consent && r.published !== false && r.name && r.text)
-        .map((r) => `- "${r.text.trim()}" (${[r.name, r.relation, r.location].filter(Boolean).join(", ")})`)
-        .join("\n")}\n\n`
+  REVIEWS.length
+    ? `## What clients say\n\n${REVIEWS.map((r) => `- "${r.text.trim()}" (${[r.name, r.relation, r.location].filter(Boolean).join(", ")})`).join("\n")}\n\n`
     : ""
 }## Main pages
 

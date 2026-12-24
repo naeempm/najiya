@@ -7,6 +7,7 @@ export { PORTRAIT_URL, buildSeo, renderSeoHead } from "./seo.js";
 export { PAGE_PATHS, STATIC_PATHS, SITE_URL, blogPostPath, cdnImage, resolvePath } from "./site.js";
 export { LANDING_PAGES } from "./content/landingPages.js";
 export { FAQS } from "./content/faqs.js";
+export { REVIEWS } from "./content/reviews.js";
 
 export function siteContent(liveContent) {
   return liveContent ? mergeContent(DEFAULT_CONTENT, liveContent) : DEFAULT_CONTENT;

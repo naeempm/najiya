@@ -4,6 +4,7 @@ import { PrivacyPolicy, TermsAndConditions } from "./legal.jsx";
 import { API_URL, COUNTRY_OPTIONS, PAGE_PATHS, PORTRAIT_PATH, PORTRAIT_SRCSET, cdnImage, legacyHashPath, resolvePath } from "./site.js";
 import { FAQS } from "./content/faqs.js";
 import { FOOTER_AREA_IDS, LANDING_PAGES } from "./content/landingPages.js";
+import { REVIEWS } from "./content/reviews.js";
 import { applySeo, buildSeo } from "./seo.js";
 import LandingPage from "./LandingPage.jsx";
 import AreasPage from "./AreasPage.jsx";
@@ -179,8 +180,6 @@ export const DEFAULT_CONTENT = {
     "Early Intervention (1-5 yrs)",
   ],
   availabilityText: "Monday – Saturday • Flexible Timings",
-  // Real client reviews, added in the admin panel with the client's consent
-  testimonials: [],
   enquiryForm: {
     concernLabel: "Primary concerns or goals",
     concernHint: "Tap the topics that apply, or describe in your own words",
@@ -665,9 +664,6 @@ function App({ initialPath, initialData = {} }) {
     content.concernSuggestions && content.concernSuggestions.length
       ? content.concernSuggestions
       : DEFAULT_CONTENT.concernSuggestions;
-  const publishedTestimonials = (Array.isArray(content.testimonials) ? content.testimonials : []).filter(
-    (review) => review && review.consent && review.published !== false && review.name?.trim() && review.text?.trim()
-  );
   const availabilityText =
     content.availabilityText || DEFAULT_CONTENT.availabilityText;
   const enquiryForm = {
@@ -1417,8 +1413,8 @@ function App({ initialPath, initialData = {} }) {
 
             <AreaLinks linkTo={linkTo} />
 
-            {/* Client reviews: real ones only, published from the admin panel */}
-            {publishedTestimonials.length > 0 && (
+            {/* Client reviews: real ones only, listed in src/content/reviews.js */}
+            {REVIEWS.length > 0 && (
               <section className="reviews-section" aria-labelledby="reviews-title">
                 <div className="section-wrap">
                   <div className="section-head centered reveal">
@@ -1432,7 +1428,7 @@ function App({ initialPath, initialData = {} }) {
                     </p>
                   </div>
                   <div className="reviews-grid">
-                    {publishedTestimonials.map((review, index) => (
+                    {REVIEWS.map((review, index) => (
                       <figure className="review-card reveal" key={`${review.name}-${index}`}>
                         {Number(review.rating) > 0 && (
                           <div className="review-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
