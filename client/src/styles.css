@@ -4844,3 +4844,8 @@ html:has(.enquiry-dialog[open]) {
 .area-links-compact .area-links-more {
   text-align: left;
 }
+
+/* Jump links (e.g. /online-speech-therapy-gulf#kuwait) clear the sticky header */
+.landing-section[id] {
+  scroll-margin-top: 110px;
+}

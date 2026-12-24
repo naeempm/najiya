@@ -12,17 +12,12 @@ export const AREA_PLACES = {
   uae: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah", "Umm Al Quwain", "Al Ain", "Khalifa City", "Mohammed Bin Zayed City", "Al Reem Island", "Mussafah", "Al Majaz", "Al Taawun", "Muwaileh"],
   uk: ["London", "Croydon", "Harrow", "Ilford", "Wembley", "Southall", "Birmingham", "Manchester", "Leicester", "Leeds", "Coventry", "Nottingham", "Sheffield", "Liverpool", "Bristol", "Reading", "Milton Keynes", "Luton", "Cardiff", "Edinburgh", "Glasgow", "Belfast"],
   us: ["New York", "Long Island", "New Jersey", "Edison", "Houston", "Dallas", "Austin", "Chicago", "San Francisco Bay Area", "San Jose", "Los Angeles", "Seattle", "Atlanta", "Philadelphia", "Boston", "Washington DC area", "Detroit", "Phoenix", "Tampa"],
-  "saudi-arabia": ["Riyadh", "Jeddah", "Dammam", "Al Khobar", "Dhahran", "Jubail", "Makkah", "Madinah", "Taif", "Yanbu", "Al Ahsa", "Abha", "Khamis Mushait", "Tabuk"],
-  qatar: ["Doha", "Al Wakrah", "Al Rayyan", "Al Khor", "Lusail", "The Pearl", "West Bay", "Al Sadd", "Bin Mahmoud", "Al Mansoura", "Old Airport", "Umm Salal", "Mesaieed"],
-  oman: ["Muscat", "Ruwi", "Al Khuwair", "Ghala", "Bawshar", "Seeb", "Barka", "Sohar", "Salalah", "Nizwa", "Sur", "Ibri"],
-  kuwait: ["Kuwait City", "Abbasiya", "Salmiya", "Hawally", "Farwaniya", "Khaitan", "Jleeb Al-Shuyoukh", "Fahaheel", "Mangaf", "Mahboula", "Abu Halifa", "Jahra"],
-  bahrain: ["Manama", "Juffair", "Adliya", "Gudaibiya", "Muharraq", "Riffa", "Isa Town", "Hamad Town", "Sitra", "Budaiya", "Zinj", "Saar"],
   canada: ["Toronto", "Brampton", "Mississauga", "Scarborough", "Markham", "Hamilton", "Kitchener-Waterloo", "London, Ontario", "Ottawa", "Montreal", "Calgary", "Edmonton", "Vancouver", "Surrey", "Winnipeg", "Regina", "Saskatoon", "Halifax"],
   australia: ["Melbourne", "Point Cook", "Tarneit", "Werribee", "Sydney", "Parramatta", "Blacktown", "Brisbane", "Gold Coast", "Perth", "Adelaide", "Canberra", "Hobart", "Darwin", "Geelong", "Newcastle", "Wollongong"],
   ireland: ["Dublin", "Swords", "Cork", "Limerick", "Galway", "Waterford", "Drogheda", "Dundalk", "Navan", "Athlone", "Kilkenny", "Sligo", "Letterkenny"],
 };
 
-const COUNTRY_NAMES = { uae: "the UAE", uk: "the UK", us: "the US", "saudi-arabia": "Saudi Arabia" };
+const COUNTRY_NAMES = { uae: "the UAE", uk: "the UK", us: "the US" };
 
 const POINTS = [
   "Live one-to-one sessions with a registered speech-language pathologist",
@@ -97,59 +92,15 @@ export const AREA_VALUE = {
       a: "Many families find it is. Insurance usually does not cover sessions with an overseas provider, so compare the total cost. Fees are shared before your first session.",
     },
   },
-  "saudi-arabia": {
-    heading: "Affordable, convenient therapy in Saudi Arabia",
+  gulf: {
+    heading: "Affordable, time-saving therapy across the Gulf",
     paragraphs: [
-      "Long distances between cities and busy schedules make weekly clinic visits hard to keep up in Saudi Arabia. Online therapy removes travel time and costs, so families in Riyadh, Jeddah, Dammam and smaller towns can get regular support affordably.",
-      "Each session is one-to-one with a qualified speech-language pathologist, with a written plan and coaching for parents to continue practice at home.",
+      "Across Saudi Arabia, Qatar, Oman, Kuwait and Bahrain, a clinic visit often means a long drive, high fees and an evening lost to traffic. Online sessions remove travel and parking costs and time off work, so families can keep therapy going every week, affordably.",
+      "The quality of care stays the same in every country: live one-to-one sessions with a registered speech-language pathologist, a written plan and regular reviews.",
     ],
     faq: {
-      q: "Is online speech therapy a cost-effective option in Saudi Arabia?",
-      a: "For many families it is, because there is no travel and no time lost getting to appointments. Fees are shared before your first session.",
-    },
-  },
-  qatar: {
-    heading: "Time-saving, affordable therapy in Qatar",
-    paragraphs: [
-      "Getting across Doha for an appointment, especially in the summer heat, takes time and energy. Online sessions happen at home, which saves travel and makes it easier to attend every week, and regular attendance is what drives progress.",
-      "Families get the same quality of care: live one-to-one sessions with a registered speech-language pathologist and a clear, reviewed plan.",
-    ],
-    faq: {
-      q: "Is online speech therapy more affordable for families in Qatar?",
-      a: "Many families find it more affordable overall once travel and time are counted. Fees are shared before the first session.",
-    },
-  },
-  oman: {
-    heading: "Specialist care without the drive to Muscat",
-    paragraphs: [
-      "Outside Muscat, the nearest specialist can be hours away. Online therapy brings sessions to your home in Salalah, Sohar, Nizwa or anywhere in Oman, saving long drives, fuel and time away from work.",
-      "Sessions are one-to-one with a qualified speech-language pathologist, with practical goals and home practice that fits family routines.",
-    ],
-    faq: {
-      q: "Can online therapy save money for families outside Muscat?",
-      a: "Yes, it removes long drives, fuel and time off work. Fees are shared before your first session so you know the cost in advance.",
-    },
-  },
-  kuwait: {
-    heading: "Affordable, time-saving support in Kuwait",
-    paragraphs: [
-      "With both parents often working and evening traffic in Kuwait City, clinic visits can be hard to fit in. Online sessions save that travel time and cost, so therapy happens consistently instead of being postponed.",
-      "Quality care stays at the centre: live one-to-one sessions with a qualified speech-language pathologist and clear goals reviewed regularly.",
-    ],
-    faq: {
-      q: "Is online speech therapy affordable in Kuwait?",
-      a: "Many families find it more affordable overall, with no travel and no time lost. Fees are shared before your first session.",
-    },
-  },
-  bahrain: {
-    heading: "A wider choice of care, affordably, in Bahrain",
-    paragraphs: [
-      "Online therapy widens your choice beyond nearby clinics, without the cost of travel or the time spent on appointments. Families across Manama, Riffa and Muharraq can get regular, consistent support from home.",
-      "Every session is one-to-one with a qualified speech-language pathologist, with coaching so parents can continue practice between sessions.",
-    ],
-    faq: {
-      q: "Is online speech therapy cost-effective in Bahrain?",
-      a: "For many families it is, as there is no travel and sessions fit around work and school. Fees are shared before the first session.",
+      q: "Is online speech therapy more affordable for Gulf families?",
+      a: "Many families across the Gulf find it more affordable overall, with no travel, parking or time off work. Fees are shared before the first session, so you can compare before you decide.",
     },
   },
   canada: {
