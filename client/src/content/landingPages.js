@@ -6,6 +6,7 @@
 import { ABROAD_PAGES } from "./landingPagesAbroad.js";
 import { withAreaValue } from "./areaValue.js";
 import { CITY_PAGES } from "./landingPagesCities.js";
+import { GULF_PAGE } from "./landingPageGulf.js";
 
 const KERALA = { "@type": "State", name: "Kerala" };
 const INDIA = { "@type": "Country", name: "India" };
@@ -377,7 +378,7 @@ const HOME_PAGES = [
 
 // Display order: the footer shows FOOTER_AREA_IDS, then "View more" links to
 // /areas-we-serve, which lists every page grouped by AREA_REGIONS.
-const ORDER = ["kerala", "india", "uae", "dubai", "abu-dhabi", "uk", "london", "us", "saudi-arabia", "qatar", "oman", "kuwait", "bahrain", "canada", "toronto", "australia", "melbourne", "ireland"];
+const ORDER = ["kerala", "india", "uae", "dubai", "abu-dhabi", "uk", "london", "us", "gulf", "canada", "toronto", "australia", "melbourne", "ireland"];
 // City pages list their own neighbourhoods just before the last section
 const withCityPlaces = (page) => {
   if (!page.parent || !page.places) return page;
@@ -392,8 +393,8 @@ const withCityPlaces = (page) => {
   return { ...page, sections };
 };
 
-const ALL_PAGES = [...HOME_PAGES, ...ABROAD_PAGES, ...CITY_PAGES.map(withCityPlaces)];
+const ALL_PAGES = [...HOME_PAGES, ...ABROAD_PAGES, GULF_PAGE, ...CITY_PAGES.map(withCityPlaces)];
 
 export const LANDING_PAGES = ORDER.map((id) => withAreaValue(ALL_PAGES.find((page) => page.id === id)));
-export const FOOTER_AREA_IDS = ["kerala", "india", "uae", "uk", "us", "australia", "canada", "saudi-arabia", "qatar"];
+export const FOOTER_AREA_IDS = ["kerala", "india", "uae", "uk", "us", "australia", "canada", "gulf"];
 export const AREA_REGIONS = ["India", "Middle East", "Europe", "North America", "Asia-Pacific"];

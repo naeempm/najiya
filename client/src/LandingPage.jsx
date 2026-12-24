@@ -50,7 +50,7 @@ export default function LandingPage({ page, therapist, posts, linkTo, whatsappLi
         <div className="landing-layout">
           <div className="landing-body">
             {page.sections.map((section) => (
-              <section className="landing-section reveal" key={section.heading}>
+              <section className="landing-section reveal" key={section.heading} id={section.id}>
                 <h2>{section.heading}</h2>
                 {section.paragraphs.map((text) => (
                   <p key={text.slice(0, 40)}>{text}</p>

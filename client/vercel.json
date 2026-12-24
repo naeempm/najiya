@@ -20,6 +20,31 @@
       "source": "/online-speech-therapy-for-malayali-families-abroad",
       "destination": "/online-speech-therapy-uae",
       "permanent": true
+    },
+    {
+      "source": "/online-speech-therapy-saudi-arabia",
+      "destination": "/online-speech-therapy-gulf",
+      "permanent": true
+    },
+    {
+      "source": "/online-speech-therapy-qatar",
+      "destination": "/online-speech-therapy-gulf",
+      "permanent": true
+    },
+    {
+      "source": "/online-speech-therapy-oman",
+      "destination": "/online-speech-therapy-gulf",
+      "permanent": true
+    },
+    {
+      "source": "/online-speech-therapy-kuwait",
+      "destination": "/online-speech-therapy-gulf",
+      "permanent": true
+    },
+    {
+      "source": "/online-speech-therapy-bahrain",
+      "destination": "/online-speech-therapy-gulf",
+      "permanent": true
     }
   ],
   "rewrites": [
