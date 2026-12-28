@@ -30,6 +30,7 @@ const {
   renderSeoHead,
   resolvePath,
   siteContent,
+  withCodePosts,
 } = await import(pathToFileURL(ssrEntry).href);
 
 function apiBase() {
@@ -98,9 +99,9 @@ const api = apiBase();
 
 const liveContent = await fetchJson(`${api}/content`);
 const content = siteContent(liveContent);
-const fullPosts = (await fetchJson(`${api}/blog?include=content`)) || [];
+const fullPosts = withCodePosts(await fetchJson(`${api}/blog?include=content`));
 // Lists embedded in pages don't need each article's full text
-const postList = fullPosts.map(({ content: _text, ...meta }) => meta);
+const postList = fullPosts.map(({ content: _text, faqs: _faqs, ...meta }) => meta);
 
 // Fallback for URLs that aren't prerendered (e.g. a post published since the
 // last build). It renders client-side, so it carries no page-specific tags.

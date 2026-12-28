@@ -96,6 +96,7 @@ const HOME_PAGES = [
       },
     ],
     relatedPosts: [
+      "best-speech-therapy-in-kerala",
       "is-online-speech-therapy-effective-for-children",
       "speech-delay-vs-autism-early-signs",
     ],

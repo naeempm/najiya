@@ -5,6 +5,7 @@ import { API_URL, COUNTRY_OPTIONS, PAGE_PATHS, PORTRAIT_PATH, PORTRAIT_SRCSET, c
 import { FAQS } from "./content/faqs.js";
 import { FOOTER_AREA_IDS, LANDING_PAGES } from "./content/landingPages.js";
 import { REVIEWS } from "./content/reviews.js";
+import { findCodePost, withCodePosts } from "./content/codePosts.js";
 import { applySeo, buildSeo } from "./seo.js";
 import LandingPage from "./LandingPage.jsx";
 import AreasPage from "./AreasPage.jsx";
@@ -688,7 +689,7 @@ function App({ initialPath, initialData = {} }) {
       .then((list) => {
         if (cancelled) return;
         // If the API is unreachable, keep the prerendered list
-        setPosts((current) => (Array.isArray(list) ? list : current || []));
+        setPosts((current) => (Array.isArray(list) ? withCodePosts(list) : current || withCodePosts([])));
         setPostsLoaded(true);
       });
     return () => {
@@ -709,7 +710,8 @@ function App({ initialPath, initialData = {} }) {
     fetch(`${API_URL}/blog/${postSlug}`)
       .then((res) => {
         if (res.ok) return res.json();
-        if (res.status === 404) return null;
+        // Not in the database: it may be a post kept in code
+        if (res.status === 404) return findCodePost(postSlug) || null;
         throw new Error(`HTTP ${res.status}`);
       })
       .then((post) => {
@@ -725,7 +727,9 @@ function App({ initialPath, initialData = {} }) {
           prerenderedSlug.current = null;
           return;
         }
-        setPostErrors((errors) => ({ ...errors, [postSlug]: true }));
+        const codePost = findCodePost(postSlug);
+        if (codePost) setPostCache((cache) => ({ ...cache, [postSlug]: codePost }));
+        else setPostErrors((errors) => ({ ...errors, [postSlug]: true }));
       });
     return () => {
       cancelled = true;

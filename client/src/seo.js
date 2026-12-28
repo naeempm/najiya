@@ -295,7 +295,8 @@ export function buildSeo(route, { therapist, post } = {}) {
           HOME_CRUMB,
           { name: "Blog", path: PAGE_PATHS.blog },
           { name: post.title, path: blogPostPath(post.slug) },
-        ])
+        ]),
+        post.faqs?.length ? faqEntity(post.faqs, url) : null
       ),
     };
   }

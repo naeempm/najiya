@@ -8,6 +8,7 @@ export { PAGE_PATHS, STATIC_PATHS, SITE_URL, blogPostPath, cdnImage, resolvePath
 export { LANDING_PAGES } from "./content/landingPages.js";
 export { FAQS } from "./content/faqs.js";
 export { REVIEWS } from "./content/reviews.js";
+export { withCodePosts } from "./content/codePosts.js";
 
 export function siteContent(liveContent) {
   return liveContent ? mergeContent(DEFAULT_CONTENT, liveContent) : DEFAULT_CONTENT;
