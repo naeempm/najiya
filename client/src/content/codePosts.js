@@ -2,8 +2,7 @@
 // posts written in the admin panel, in the same format (Markdown content).
 // If an admin post uses the same slug, the admin version is shown instead.
 //
-// To publish a draft: move its name from DRAFTS to POSTS with the date. Keep
-// the order, because later posts link to earlier ones.
+// To add a post: create its file in ./blog and list it in POSTS with the date.
 //
 // faqs (optional) are added to the end of the article and to its FAQ schema.
 //
@@ -27,24 +26,17 @@ const POSTS = [
   bestSpeechTherapyKerala,
   on("2027-01-02", stammeringConfidence),
   on("2027-01-02", doesOnlineTherapyWork),
+  on("2027-01-02", firstOnlineSession),
+  on("2027-01-02", talkingAfterStroke),
+  on("2027-01-02", unclearSpeechAdults),
+  on("2027-01-02", speechDelayOrAutism),
+  on("2027-01-02", speechMilestones),
+  on("2027-01-02", childUnderstands),
+  on("2027-01-02", screenTime),
+  on("2027-01-02", speechSounds),
 ];
 
-// Waiting for review. Shown by the local dev server only; the production
-// build leaves them out completely.
-const DRAFTS = import.meta.env.DEV
-  ? [
-      firstOnlineSession,
-      talkingAfterStroke,
-      unclearSpeechAdults,
-      speechDelayOrAutism,
-      speechMilestones,
-      childUnderstands,
-      screenTime,
-      speechSounds,
-    ]
-  : [];
-
-export const CODE_POSTS = [...POSTS, ...DRAFTS].map((post) => ({
+export const CODE_POSTS = POSTS.map((post) => ({
   coverImage: "",
   coverAlt: "",
   published: true,
