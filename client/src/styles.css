@@ -4747,45 +4747,98 @@ html:has(.enquiry-dialog[open]) {
   padding-top: var(--section-space);
 }
 
+/* One card per region; flex lets a short last row fill the width */
 .area-links-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 24px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
+.area-links-region {
+  flex: 1 1 196px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.area-links-region.tint-sage { --region-tint: var(--tint-sage); --region-ink: var(--ink-sage); }
+.area-links-region.tint-peach { --region-tint: var(--tint-peach); --region-ink: var(--ink-peach); }
+.area-links-region.tint-sky { --region-tint: var(--tint-sky); --region-ink: var(--ink-sky); }
+.area-links-region.tint-lilac { --region-tint: var(--tint-lilac); --region-ink: var(--ink-lilac); }
+
 .area-links-region h3 {
-  margin: 0 0 10px;
+  margin: 0;
+  padding: 14px 20px;
   font-size: 1rem;
-  color: var(--color-text-main);
+  background: var(--region-tint);
+  color: var(--region-ink);
 }
 
 .area-links-region ul {
   margin: 0;
-  padding: 0;
+  padding: 6px 8px 8px;
   list-style: none;
-  display: grid;
-  gap: 8px;
 }
 
 .area-links-region a {
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--color-text-main);
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.area-links-region a svg {
+  flex: none;
+  opacity: 0.35;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .area-links-region a:hover,
-.area-links-more a {
+.area-links-region a:focus-visible {
+  background: var(--hover-wash);
   color: var(--color-accent);
 }
 
+.area-links-region a:hover svg,
+.area-links-region a:focus-visible svg {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
 .area-links-more {
-  margin: 24px 0 0;
+  margin: 28px 0 0;
   text-align: center;
+}
+
+.area-links-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--border-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
   font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.area-links-more a:hover {
+  background: var(--hover-wash);
 }
 
 .area-links-compact {
   margin: 40px 0 0;
-  padding: 28px;
+  padding: 24px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
@@ -4796,8 +4849,154 @@ html:has(.enquiry-dialog[open]) {
   font-size: 1.25rem;
 }
 
+.area-links-compact .area-links-region {
+  flex-basis: 190px;
+}
+
 .area-links-compact .area-links-more {
+  margin-top: 20px;
   text-align: left;
+}
+
+.area-links-toggle {
+  display: none;
+}
+
+/* Phones: one tap-to-open row per region, so the section stays short.
+   Closed lists stay in the page, so search engines still see every link. */
+@media (max-width: 600px) {
+  .area-links:not(.area-links-compact) {
+    padding-top: 40px;
+  }
+
+  .area-links .section-head {
+    margin-bottom: 20px;
+  }
+
+  .area-links .lead {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .area-links-grid {
+    display: block;
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .area-links-region {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .area-links-region + .area-links-region {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .area-links-region h3 {
+    padding: 0;
+    background: none;
+  }
+
+  .area-links-name {
+    display: none;
+  }
+
+  .area-links-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: var(--color-text-main);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* Colour dot for the region */
+  .area-links-toggle::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--region-ink);
+  }
+
+  .area-links-count {
+    margin-left: auto;
+    min-width: 24px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--region-tint);
+    color: var(--region-ink);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  /* Chevron */
+  .area-links-toggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--color-text-muted);
+    border-bottom: 2px solid var(--color-text-muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .is-open .area-links-toggle {
+    background: var(--region-tint);
+    color: var(--region-ink);
+  }
+
+  .is-open .area-links-toggle::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .area-links-region ul {
+    display: none;
+  }
+
+  .area-links-region.is-open ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4px;
+    padding: 4px 6px 6px;
+  }
+
+  .area-links-region a {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: var(--text-sm);
+  }
+
+  .area-links-more,
+  .area-links-compact .area-links-more {
+    margin-top: 14px;
+  }
+
+  .area-links-more a {
+    min-height: 40px;
+    padding: 6px 18px;
+    font-size: var(--text-sm);
+  }
+
+  .area-links-compact {
+    padding: 18px 14px;
+  }
+
+  .area-links-heading {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+  }
 }
 
 /* Jump links (e.g. /online-speech-therapy-gulf#kuwait) clear the sticky header */
