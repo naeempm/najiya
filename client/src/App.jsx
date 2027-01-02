@@ -6,7 +6,9 @@ import { FAQS } from "./content/faqs.js";
 import { FOOTER_AREA_IDS, LANDING_PAGES } from "./content/landingPages.js";
 import { REVIEWS } from "./content/reviews.js";
 import { applySeo, buildSeo } from "./seo.js";
+import GuidePage from "./GuidePage.jsx";
 import LandingPage from "./LandingPage.jsx";
+import { loadGuide } from "./content/guides/index.js";
 import AreasPage from "./AreasPage.jsx";
 import AreaLinks from "./AreaLinks.jsx";
 import EnquiryPopup from "./EnquiryPopup.jsx";
@@ -456,6 +458,10 @@ function App({ initialPath, initialData = {} }) {
   const [postCache, setPostCache] = useState(() =>
     initialData.post ? { [initialData.post.slug]: initialData.post } : {}
   );
+  // Full text of the guides opened so far; false when one could not be loaded
+  const [guideCache, setGuideCache] = useState(() =>
+    initialData.guide ? { [initialData.guide.id]: initialData.guide } : {}
+  );
   const [heroIndex, setHeroIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -746,8 +752,25 @@ function App({ initialPath, initialData = {} }) {
     };
   }, [postSlug, postCache]);
 
+  const guideId = route.view === "guide" ? route.guide.id : null;
+  const currentGuide = guideId ? guideCache[guideId] ?? null : null;
   useEffect(() => {
-    applySeo(buildSeo(route, { therapist, post: currentPost }));
+    if (!guideId || guideCache[guideId]) return;
+    let cancelled = false;
+    loadGuide(guideId)
+      .catch(() => null)
+      .then((guide) => {
+        if (!cancelled) setGuideCache((cache) => ({ ...cache, [guideId]: guide || false }));
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Only when the guide changes: a failed load must not retry in a loop
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guideId]);
+
+  useEffect(() => {
+    applySeo(buildSeo(route, { therapist, post: currentPost, guide: currentGuide }));
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
@@ -755,7 +778,7 @@ function App({ initialPath, initialData = {} }) {
     if (typeof window !== "undefined" && typeof window.fbq === "function") {
       window.fbq("track", "PageView");
     }
-  }, [route, therapist, currentPost]);
+  }, [route, therapist, currentPost, currentGuide]);
 
   // A blog post keeps "Blog" highlighted in the navigation
   const navActive = activeView === "post" ? "blog" : activeView;
@@ -2172,6 +2195,15 @@ function App({ initialPath, initialData = {} }) {
             page={route.landing}
             therapist={therapist}
             posts={posts}
+            linkTo={linkTo}
+            whatsappLink={whatsappLink}
+          />
+        )}
+        {activeView === "guide" && (
+          <GuidePage
+            key={guideId}
+            guide={route.guide}
+            body={currentGuide}
             linkTo={linkTo}
             whatsappLink={whatsappLink}
           />

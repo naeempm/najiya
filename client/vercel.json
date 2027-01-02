@@ -45,6 +45,16 @@
       "source": "/online-speech-therapy-bahrain",
       "destination": "/online-speech-therapy-gulf",
       "permanent": true
+    },
+    {
+      "source": "/uae",
+      "destination": "/online-speech-therapy-uae",
+      "permanent": true
+    },
+    {
+      "source": "/australia",
+      "destination": "/online-speech-therapy-australia",
+      "permanent": true
     }
   ],
   "rewrites": [

@@ -5,6 +5,7 @@ import App, { DEFAULT_CONTENT, mergeContent } from "./App.jsx";
 
 export { PORTRAIT_URL, buildSeo, renderSeoHead } from "./seo.js";
 export { PAGE_PATHS, STATIC_PATHS, SITE_URL, blogPostPath, cdnImage, resolvePath } from "./site.js";
+export { GUIDES, GUIDE_COUNTRIES, loadGuide } from "./content/guides/index.js";
 export { LANDING_PAGES } from "./content/landingPages.js";
 export { FAQS } from "./content/faqs.js";
 export { REVIEWS } from "./content/reviews.js";
