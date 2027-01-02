@@ -2,7 +2,7 @@ import React from "react";
 import { Icon } from "./ui.jsx";
 import { Markdown, readingMinutes } from "./markdown.jsx";
 import AreaLinks from "./AreaLinks.jsx";
-import { PAGE_PATHS, PORTRAIT_PATH, PORTRAIT_SRCSET, blogPostPath, cdnImage } from "./site.js";
+import { PAGE_PATHS, blogPostPath, cdnImage } from "./site.js";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -184,29 +184,6 @@ export function BlogPost({ post, failed, posts, therapist, linkTo, whatsappLink 
             speech-language pathologist is the best next step.
           </p>
         </aside>
-
-        <div className="blog-author reveal">
-          <img
-            src={PORTRAIT_PATH}
-            srcSet={PORTRAIT_SRCSET}
-            sizes="72px"
-            width="72"
-            height="72"
-            alt={therapist.name}
-            className="blog-author-photo"
-            loading="lazy"
-          />
-          <div>
-            <strong>{therapist.name}</strong>
-            <span>
-              {therapist.degrees} · {therapist.council}
-            </span>
-            <p>
-              Founder of Speech Connect, an international online speech therapy platform
-              for families across India, the UAE and the UK.
-            </p>
-          </div>
-        </div>
 
         <div className="blog-cta reveal">
           <h2>Worried about speech or language?</h2>

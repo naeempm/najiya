@@ -97,7 +97,7 @@ const HOME_PAGES = [
     ],
     relatedPosts: [
       "best-speech-therapy-in-kerala",
-      "is-online-speech-therapy-effective-for-children",
+      "does-online-speech-therapy-work",
       "speech-delay-vs-autism-early-signs",
     ],
   },
@@ -192,7 +192,7 @@ const HOME_PAGES = [
     relatedPosts: [
       "malayalam-speech-therapy-uae-bilingual-children",
       "how-to-help-a-late-talker-at-home",
-      "is-online-speech-therapy-effective-for-children",
+      "does-online-speech-therapy-work",
       "speech-delay-vs-autism-early-signs",
     ],
   },
@@ -285,8 +285,8 @@ const HOME_PAGES = [
     ],
     relatedPosts: [
       "how-to-help-a-late-talker-at-home",
-      "is-online-speech-therapy-effective-for-children",
-      "speech-milestones-by-age-kerala-parents",
+      "does-online-speech-therapy-work",
+      "speech-milestones-1-to-5-years",
     ],
   },
 
@@ -371,8 +371,8 @@ const HOME_PAGES = [
       },
     ],
     relatedPosts: [
-      "is-online-speech-therapy-effective-for-children",
-      "speech-milestones-by-age-kerala-parents",
+      "does-online-speech-therapy-work",
+      "speech-milestones-1-to-5-years",
     ],
   },
 ];

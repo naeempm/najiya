@@ -2651,44 +2651,6 @@ img {
   color: var(--color-text-secondary);
 }
 
-.blog-author {
-  display: flex;
-  gap: 18px;
-  align-items: flex-start;
-  margin-top: 32px;
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  background-color: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.blog-author-photo {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  /* Portraits: keep the face, not the shoulders, in the circle */
-  object-position: center 20%;
-  flex-shrink: 0;
-}
-
-.blog-author strong {
-  display: block;
-  color: var(--color-text-main);
-}
-
-.blog-author span {
-  display: block;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  margin-bottom: 8px;
-}
-
-.blog-author p {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
 .blog-cta {
   display: flex;
   flex-direction: column;
@@ -2716,12 +2678,6 @@ img {
 
   .landing-aside {
     position: static;
-  }
-}
-
-@media (max-width: 640px) {
-  .blog-author {
-    flex-direction: column;
   }
 }
 
