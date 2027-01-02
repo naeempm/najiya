@@ -5,13 +5,16 @@ import { API_URL, COUNTRY_OPTIONS, PAGE_PATHS, PORTRAIT_PATH, PORTRAIT_SRCSET, c
 import { FAQS } from "./content/faqs.js";
 import { FOOTER_AREA_IDS, LANDING_PAGES } from "./content/landingPages.js";
 import { REVIEWS } from "./content/reviews.js";
-import { findCodePost, withCodePosts } from "./content/codePosts.js";
 import { applySeo, buildSeo } from "./seo.js";
 import LandingPage from "./LandingPage.jsx";
 import AreasPage from "./AreasPage.jsx";
 import AreaLinks from "./AreaLinks.jsx";
 import EnquiryPopup from "./EnquiryPopup.jsx";
 import { BlogIndex, BlogPost, NotFound } from "./blog.jsx";
+
+// Posts kept in code load only on pages that show posts, so the articles don't
+// slow down the rest of the site. Resolves to null if the file can't be loaded.
+const loadCodePosts = () => import("./content/codePosts.js").catch(() => null);
 
 // v2: the old key was written on every visit (defaulting to dark), so it
 // can't distinguish a real choice from the old default.
@@ -683,13 +686,15 @@ function App({ initialPath, initialData = {} }) {
   useEffect(() => {
     if (!needsPosts || postsLoaded) return;
     let cancelled = false;
-    fetch(`${API_URL}/blog`)
+    const fromApi = fetch(`${API_URL}/blog`)
       .then((res) => (res.ok ? res.json() : null))
-      .catch(() => null)
-      .then((list) => {
+      .catch(() => null);
+    Promise.all([fromApi, loadCodePosts()])
+      .then(([list, code]) => {
         if (cancelled) return;
+        const merge = (items) => (code ? code.withCodePosts(items) : items);
         // If the API is unreachable, keep the prerendered list
-        setPosts((current) => (Array.isArray(list) ? withCodePosts(list) : current || withCodePosts([])));
+        setPosts((current) => (Array.isArray(list) ? merge(list) : current || merge([])));
         setPostsLoaded(true);
       });
     return () => {
@@ -711,7 +716,12 @@ function App({ initialPath, initialData = {} }) {
       .then((res) => {
         if (res.ok) return res.json();
         // Not in the database: it may be a post kept in code
-        if (res.status === 404) return findCodePost(postSlug) || null;
+        if (res.status === 404) {
+          return loadCodePosts().then((code) => {
+            if (!code) throw new Error("Could not load the posts kept in code");
+            return code.findCodePost(postSlug) || null;
+          });
+        }
         throw new Error(`HTTP ${res.status}`);
       })
       .then((post) => {
@@ -721,13 +731,13 @@ function App({ initialPath, initialData = {} }) {
         if (stale && !post) return;
         setPostCache((cache) => ({ ...cache, [postSlug]: post }));
       })
-      .catch(() => {
+      .catch(async () => {
+        const codePost = (await loadCodePosts())?.findCodePost(postSlug);
         if (cancelled) return;
         if (stale) {
           prerenderedSlug.current = null;
           return;
         }
-        const codePost = findCodePost(postSlug);
         if (codePost) setPostCache((cache) => ({ ...cache, [postSlug]: codePost }));
         else setPostErrors((errors) => ({ ...errors, [postSlug]: true }));
       });
