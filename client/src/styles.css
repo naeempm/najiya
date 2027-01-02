@@ -4880,19 +4880,6 @@ html:has(.enquiry-dialog[open]) {
   background: var(--hover-wash);
 }
 
-/* Phones: places become a two-column list so the section stays short */
-@media (max-width: 600px) {
-  .area-links-region {
-    flex-basis: 100%;
-  }
-
-  .area-links-region ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 4px;
-  }
-}
-
 .area-links-compact {
   margin: 40px 0 0;
   padding: 24px;
@@ -4913,6 +4900,86 @@ html:has(.enquiry-dialog[open]) {
 .area-links-compact .area-links-more {
   margin-top: 20px;
   text-align: left;
+}
+
+/* Phones: no cards, just a region label and wrapping chips, to keep it short */
+@media (max-width: 600px) {
+  .area-links:not(.area-links-compact) {
+    padding-top: 40px;
+  }
+
+  .area-links .section-head {
+    margin-bottom: 20px;
+  }
+
+  .area-links .lead {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .area-links-grid {
+    display: block;
+  }
+
+  .area-links-region {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--border-medium);
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .area-links-region h3 {
+    padding: 8px 0 0;
+    background: none;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .area-links-region ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .area-links-region a {
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--region-tint);
+    font-size: var(--text-sm);
+  }
+
+  .area-links-region a svg {
+    display: none;
+  }
+
+  .area-links-more,
+  .area-links-compact .area-links-more {
+    margin-top: 12px;
+  }
+
+  .area-links-more a {
+    min-height: 40px;
+    padding: 6px 18px;
+    font-size: var(--text-sm);
+  }
+
+  .area-links-compact {
+    padding: 18px 16px;
+  }
+
+  .area-links-heading {
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+  }
 }
 
 /* Jump links (e.g. /online-speech-therapy-gulf#kuwait) clear the sticky header */
