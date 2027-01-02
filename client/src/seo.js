@@ -3,6 +3,7 @@
 // so crawlers and visitors always see the same metadata.
 import { FAQS } from "./content/faqs.js";
 import { LANDING_PAGES } from "./content/landingPages.js";
+import { GUIDE_COUNTRIES } from "./content/guides/index.js";
 import { AREA_FAQS } from "./content/areaFaqs.js";
 import { PAGE_PATHS, PORTRAIT_PATH, SITE_NAME, SITE_URL, blogPostPath } from "./site.js";
 
@@ -23,6 +24,10 @@ function portraitAlt(therapist = {}) {
 }
 const LOGO =
   "https://res.cloudinary.com/c4qcrdad/image/upload/v1793698975/speech_connect/logo.jpg";
+
+// Share image for guides, which are not about one person
+const GUIDE_IMAGE = `${SITE_URL}/android-chrome-192x192.png`;
+const GUIDE_DATE = "2027-01-02";
 
 const CLINIC_ID = `${SITE_URL}/#clinic`;
 const PERSON_ID = `${SITE_URL}/#najiya`;
@@ -230,8 +235,43 @@ function graph(...nodes) {
 const HOME_CRUMB = { name: "Home", path: "/" };
 
 // route: from resolvePath(); post: the full blog post when on a post page
-export function buildSeo(route, { therapist, post } = {}) {
+export function buildSeo(route, { therapist, post, guide } = {}) {
   const url = absolute(route.path);
+
+  // Guides are about the topic, not the therapist: no portrait and no Person
+  if (route.view === "guide") {
+    const { country, navLabel, seoTitle, seoDescription } = route.guide;
+    const { name, parent } = GUIDE_COUNTRIES[country];
+    return {
+      title: seoTitle,
+      description: seoDescription,
+      url,
+      image: GUIDE_IMAGE,
+      imageAlt: "Speech Connect logo",
+      type: "article",
+      jsonLd: guide
+        ? graph(
+            {
+              "@type": "WebPage",
+              "@id": url,
+              url,
+              name: seoTitle,
+              headline: guide.heading.join(" ").trim(),
+              description: seoDescription,
+              inLanguage: "en",
+              dateModified: guide.updated || GUIDE_DATE,
+              spatialCoverage: { "@type": "Country", name: country === "uae" ? "United Arab Emirates" : name },
+              isPartOf: { "@id": WEBSITE_ID },
+              publisher: { "@id": CLINIC_ID },
+              citation: guide.sources?.map(([, source]) => source),
+            },
+            { "@type": "Organization", "@id": CLINIC_ID, name: SITE_NAME, url: `${SITE_URL}/`, logo: LOGO },
+            breadcrumbEntity([HOME_CRUMB, { name, path: parent }, { name: navLabel, path: route.path }]),
+            faqEntity(guide.faqs, url)
+          )
+        : undefined,
+    };
+  }
 
   if (route.view === "landing") {
     const page = route.landing;

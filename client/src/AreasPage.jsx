@@ -2,6 +2,7 @@ import React from "react";
 import { Blob, Icon } from "./ui.jsx";
 import { AREA_REGIONS, LANDING_PAGES } from "./content/landingPages.js";
 import { AREA_FAQS } from "./content/areaFaqs.js";
+import { GUIDES } from "./content/guides/index.js";
 import { PAGE_PATHS } from "./site.js";
 
 const PLACES_SHOWN = 8;
@@ -17,7 +18,10 @@ const VALUES = [
 // and a preview of the places it covers
 export default function AreasPage({ linkTo, whatsappLink }) {
   const countries = LANDING_PAGES.filter((page) => !page.parent);
-  const citiesOf = (page) => LANDING_PAGES.filter((item) => item.parent === page.id);
+  const citiesOf = (page) => [
+    ...LANDING_PAGES.filter((item) => item.parent === page.id),
+    ...GUIDES.filter((guide) => guide.country === page.id && guide.group === "place"),
+  ];
 
   return (
     <section className="page-section areas-page">

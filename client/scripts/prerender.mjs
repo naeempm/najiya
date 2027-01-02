@@ -17,6 +17,8 @@ const ssrEntry = path.join(root, "dist-ssr", "entry-server.js");
 
 const {
   FAQS,
+  GUIDES,
+  GUIDE_COUNTRIES,
   REVIEWS,
   LANDING_PAGES,
   PORTRAIT_URL,
@@ -26,6 +28,7 @@ const {
   blogPostPath,
   buildSeo,
   cdnImage,
+  loadGuide,
   render,
   renderSeoHead,
   resolvePath,
@@ -66,6 +69,7 @@ function lastCommitDate(files) {
 
 function sourceFilesFor(route) {
   if (route.view === "landing") return ["src/content", "src/LandingPage.jsx"];
+  if (route.view === "guide") return ["src/content/guides"];
   if (route.view === "areas") return ["src/content", "src/AreasPage.jsx"];
   if (route.view === "privacy" || route.view === "terms") return ["src/legal.jsx"];
   if (route.view === "blog") return ["src/blog.jsx"];
@@ -129,15 +133,18 @@ const sitemapEntries = [];
 
 for (const { urlPath, post } of pages) {
   const route = resolvePath(urlPath);
+  const guide = route.view === "guide" ? await loadGuide(route.guide.id) : undefined;
+  if (guide === null) throw new Error(`No text found for the guide ${urlPath}`);
   const needsPosts = ["blog", "landing", "post"].includes(route.view);
   const data = {
     content: liveContent || undefined,
     posts: needsPosts ? postList : undefined,
     post: post || undefined,
+    guide,
   };
 
   const appHtml = render(urlPath, data);
-  let head = renderSeoHead(buildSeo(route, { therapist: content.therapist, post }));
+  let head = renderSeoHead(buildSeo(route, { therapist: content.therapist, post, guide }));
   // The first hero image is the home page's largest element: fetch it early,
   // with the same srcset/sizes as the <img> so the browser reuses it
   const heroPhoto = route.view === "home" && content.hero?.photos?.[0];
@@ -220,6 +227,9 @@ ${
 ## Areas served
 
 ${LANDING_PAGES.map((page) => `- [${page.seoTitle}](${url(page.path)}): ${page.seoDescription}${page.places?.length ? ` Places served include ${page.places.join(", ")}.` : ""}`).join("\n")}
+## Guides for families in the UAE and Australia
+
+${GUIDES.map((guide) => `- [${guide.seoTitle}](${url(guide.path)}) (${GUIDE_COUNTRIES[guide.country].name}): ${guide.seoDescription}`).join("\n")}
 ${
   postList.length
     ? `\n## Blog\n\n${postList.map((post) => `- [${post.title}](${url(blogPostPath(post.slug))}): ${post.excerpt}`).join("\n")}\n`

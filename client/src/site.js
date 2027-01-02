@@ -1,3 +1,4 @@
+import { GUIDES, findGuide } from "./content/guides/index.js";
 import { LANDING_PAGES } from "./content/landingPages.js";
 
 export const SITE_URL = "https://www.speechconnect.in";
@@ -106,6 +107,9 @@ export function resolvePath(pathname) {
   const landing = LANDING_PAGES.find((item) => item.path === path);
   if (landing) return { view: "landing", path, landing };
 
+  const guide = findGuide(path);
+  if (guide) return { view: "guide", path, guide };
+
   const post = path.match(/^\/blog\/([a-z0-9-]+)$/);
   if (post) return { view: "post", path, slug: post[1] };
 
@@ -116,4 +120,5 @@ export function resolvePath(pathname) {
 export const STATIC_PATHS = [
   ...Object.values(PAGE_PATHS),
   ...LANDING_PAGES.map((item) => item.path),
+  ...GUIDES.map((item) => item.path),
 ];

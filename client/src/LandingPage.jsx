@@ -1,8 +1,12 @@
 import React from "react";
+import GuideLinks from "./GuideLinks.jsx";
 import { Blob, Icon } from "./ui.jsx";
 import { LANDING_PAGES } from "./content/landingPages.js";
 import { CITY_LINKS } from "./content/landingPagesCities.js";
 import { PAGE_PATHS, blogPostPath } from "./site.js";
+
+// Country and city pages that list the guides for their country
+const GUIDES_FOR = { uae: "uae", dubai: "uae", "abu-dhabi": "uae", australia: "australia", melbourne: "australia" };
 
 export default function LandingPage({ page, therapist, posts, linkTo, whatsappLink }) {
   const otherAreas = LANDING_PAGES.filter((item) => item.id !== page.id);
@@ -145,6 +149,8 @@ export default function LandingPage({ page, therapist, posts, linkTo, whatsappLi
           </div>
         </section>
       )}
+
+      {GUIDES_FOR[page.id] && <GuideLinks country={GUIDES_FOR[page.id]} linkTo={linkTo} />}
 
       <section className="faq-section" aria-labelledby="landing-faq-title">
         <div className="section-wrap faq-grid">
