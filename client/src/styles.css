@@ -4902,7 +4902,12 @@ html:has(.enquiry-dialog[open]) {
   text-align: left;
 }
 
-/* Phones: no cards, just a region label and wrapping chips, to keep it short */
+.area-links-toggle {
+  display: none;
+}
+
+/* Phones: one tap-to-open row per region, so the section stays short.
+   Closed lists stay in the page, so search engines still see every link. */
 @media (max-width: 600px) {
   .area-links:not(.area-links-compact) {
     padding-top: 40px;
@@ -4919,51 +4924,107 @@ html:has(.enquiry-dialog[open]) {
 
   .area-links-grid {
     display: block;
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    overflow: hidden;
   }
 
   .area-links-region {
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 10px;
-    align-items: start;
-    padding: 8px 0;
     border: 0;
-    border-top: 1px solid var(--border-medium);
     border-radius: 0;
     background: none;
-    overflow: visible;
+  }
+
+  .area-links-region + .area-links-region {
+    border-top: 1px solid var(--border-subtle);
   }
 
   .area-links-region h3 {
-    padding: 8px 0 0;
+    padding: 0;
     background: none;
-    font-size: 0.8125rem;
-    line-height: 1.3;
+  }
+
+  .area-links-name {
+    display: none;
+  }
+
+  .area-links-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: var(--color-text-main);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* Colour dot for the region */
+  .area-links-toggle::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--region-ink);
+  }
+
+  .area-links-count {
+    margin-left: auto;
+    min-width: 24px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--region-tint);
+    color: var(--region-ink);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  /* Chevron */
+  .area-links-toggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--color-text-muted);
+    border-bottom: 2px solid var(--color-text-muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .is-open .area-links-toggle {
+    background: var(--region-tint);
+    color: var(--region-ink);
+  }
+
+  .is-open .area-links-toggle::after {
+    transform: translateY(2px) rotate(-135deg);
   }
 
   .area-links-region ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 0;
+    display: none;
+  }
+
+  .area-links-region.is-open ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4px;
+    padding: 4px 6px 6px;
   }
 
   .area-links-region a {
-    min-height: 36px;
-    padding: 4px 12px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    background: var(--region-tint);
+    min-height: 40px;
+    padding: 6px 10px;
     font-size: var(--text-sm);
-  }
-
-  .area-links-region a svg {
-    display: none;
   }
 
   .area-links-more,
   .area-links-compact .area-links-more {
-    margin-top: 12px;
+    margin-top: 14px;
   }
 
   .area-links-more a {
@@ -4973,11 +5034,11 @@ html:has(.enquiry-dialog[open]) {
   }
 
   .area-links-compact {
-    padding: 18px 16px;
+    padding: 18px 14px;
   }
 
   .area-links-heading {
-    margin-bottom: 8px;
+    margin-bottom: 12px;
     font-size: 1.1rem;
   }
 }

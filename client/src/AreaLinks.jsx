@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { AREA_REGIONS, LANDING_PAGES } from "./content/landingPages.js";
 import { PAGE_PATHS } from "./site.js";
 import { Icon } from "./ui.jsx";
@@ -19,6 +19,8 @@ const REGION_TINTS = {
 };
 
 export default function AreaLinks({ linkTo, compact = false }) {
+  // Phones show the regions as a tap-to-open list; wider screens show all
+  const [openRegion, setOpenRegion] = useState(AREA_REGIONS[0]);
   return (
     <section
       className={`area-links ${compact ? "area-links-compact" : "section-wrap"}`}
@@ -45,10 +47,29 @@ export default function AreaLinks({ linkTo, compact = false }) {
         {AREA_REGIONS.map((region) => {
           const pages = LANDING_PAGES.filter((page) => page.region === region);
           if (!pages.length) return null;
+          const open = openRegion === region;
+          const listId = `area-list-${region.toLowerCase().replace(/[^a-z]+/g, "-")}`;
           return (
-            <div className={`area-links-region tint-${REGION_TINTS[region] || "sage"}`} key={region}>
-              <h3>{region}</h3>
-              <ul>
+            <div
+              className={`area-links-region tint-${REGION_TINTS[region] || "sage"}${open ? " is-open" : ""}`}
+              key={region}
+            >
+              <h3>
+                <span className="area-links-name">{region}</span>
+                <button
+                  type="button"
+                  className="area-links-toggle"
+                  aria-expanded={open}
+                  aria-controls={listId}
+                  onClick={() => setOpenRegion(open ? null : region)}
+                >
+                  <span>{region}</span>
+                  <span className="area-links-count" aria-hidden="true">
+                    {pages.length}
+                  </span>
+                </button>
+              </h3>
+              <ul id={listId}>
                 {pages.map((page) => (
                   <li key={page.id}>
                     <a {...linkTo(page.path)}>
