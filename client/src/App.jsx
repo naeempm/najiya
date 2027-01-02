@@ -564,7 +564,8 @@ function App({ initialPath, initialData = {} }) {
     );
     document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [path, submitted, posts, postCache]);
+    // guideCache: a guide opened from a link gets its text after the page shows
+  }, [path, submitted, posts, postCache, guideCache]);
 
   // Theme: defaults to light mode. Explicit user choice is saved and respected.
   const [theme, setTheme] = useState(() => {
